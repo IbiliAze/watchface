@@ -9,15 +9,15 @@ As of 2026-12-31. The plan is in [PLAN.md](PLAN.md).
 | 3. A new workspace | Done |
 | 4. Live faces | Done in the editor and the export. Not yet seen on a watch |
 | 5. Open source and feedback | Files done. The GitHub repository is still private |
-| 6. Checks and release | Files done. Nothing has been released with them yet |
+| 6. Checks and release | Done. 0.2.0 is the first release made with them |
 
-## Before the release
+## Around the release
 
 - [x] Rename the GitHub and GitLab repositories to `watchface`.
 - [x] Set `BUILD_RUNNER_TAG` in GitLab ([release](runbooks/release.md#once-before-the-first-release)).
 - [ ] Make the GitHub repository public, and turn on private vulnerability reporting.
-- [ ] Connect watchface.cloud ([domain](runbooks/domain.md)).
-- [ ] Date the changelog and push the tag `v0.2.0` ([release](runbooks/release.md)).
+- [x] Connect watchface.cloud ([domain](runbooks/domain.md)).
+- [x] Date the changelog and push the tag `v0.2.0` ([release](runbooks/release.md)).
 
 ## Not proven yet
 

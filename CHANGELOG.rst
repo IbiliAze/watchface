@@ -4,7 +4,7 @@ Changelog
 What changes for someone who designs faces, newest first. A release's date is added on the day it is tagged;
 ``scripts/check-release.mjs`` stops a tag without one.
 
-0.2.0 (unreleased)
+0.2.0 (2026-12-31)
 ------------------
 
 The app is now called Watchface (it was Facet), it lives at https://watchface.cloud, and it is open source.
