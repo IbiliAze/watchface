@@ -1,0 +1,108 @@
+.workspace {
+  display: grid;
+  grid-template:
+    'top top top' var(--wf-top-bar) 'left stage right' minmax(0, 1fr) 'left bottom right' var(--wf-bottom-bar) / auto minmax(0, 1fr)
+    auto;
+  height: 100dvh;
+}
+.top {
+  grid-area: top;
+  min-width: 0;
+  border-bottom: 1px solid var(--wf-line);
+}
+.stage {
+  position: relative;
+  grid-area: stage;
+  min-width: 0;
+  min-height: 0;
+  background: var(--wf-stage);
+}
+.bottom {
+  grid-area: bottom;
+  min-width: 0;
+  border-top: 1px solid var(--wf-line);
+}
+.left,
+.right {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.left {
+  grid-area: left;
+  width: var(--wf-left);
+  border-right: 1px solid var(--wf-line);
+}
+.right {
+  grid-area: right;
+  width: var(--wf-right);
+  border-left: 1px solid var(--wf-line);
+}
+
+/* On a phone: the watch above, one panel below, and tabs to choose it. */
+.phone {
+  grid-template: 'top' var(--wf-top-bar) 'stage' minmax(0, 1fr) 'bottom' var(--wf-bottom-bar) 'sheet' 38dvh 'tabs' auto / minmax(0, 1fr);
+}
+.sheet {
+  display: flex;
+  flex-direction: column;
+  grid-area: sheet;
+  min-height: 0;
+  border-top: 1px solid var(--wf-line);
+}
+.tabs {
+  display: flex;
+  grid-area: tabs;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--wf-line);
+}
+.tabs button {
+  position: relative;
+  flex: 1;
+  height: 48px;
+  color: var(--wf-dim);
+  font-weight: 500;
+}
+.tabs button[aria-selected='true'] {
+  color: var(--wf-text);
+}
+.tabs button[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 25%;
+  width: 50%;
+  height: 2px;
+  background: var(--wf-text);
+}
+
+.status {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  padding: 5px 12px;
+  border-radius: var(--wf-radius-control);
+  background: var(--wf-panel);
+  color: var(--wf-dim);
+  max-width: calc(100% - 24px);
+  width: max-content;
+  text-align: center;
+  text-wrap: balance;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.phone .status {
+  top: 8px;
+}
+.dropping::after {
+  content: 'Drop to add this image';
+  position: absolute;
+  inset: 12px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--wf-accent);
+  border-radius: var(--wf-radius-menu);
+  background: color-mix(in srgb, var(--wf-stage) 70%, transparent);
+  font-size: 16px;
+  font-weight: 500;
+}

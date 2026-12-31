@@ -1,0 +1,49 @@
+<img src="apps/client/public/icon.svg" width="72" alt="">
+
+# Watchface
+
+Design a watch face on a live 3D watch in your browser, then export it for Galaxy Watch and other watches with Wear OS 4 or newer.
+
+**Open it at [watchface.cloud](https://watchface.cloud).** There is nothing to install and no account. Your faces stay in your browser and are never uploaded.
+
+![The editor: layers on the left, a 3D watch in the middle, settings on the right](docs/images/editor.png)
+
+## What it does
+
+- **Edit on the watch.** Drag, resize, turn and snap layers on the face itself, and see it at any time of day.
+- **Live data.** Steps, battery, notifications and the moon's phase, as text, rings, bars or pictures.
+- **Always-On.** A second look for the dimmed screen, with an estimate of how much of it is lit.
+- **The wearer's colour.** Anything set to Accent follows the colour picked on the watch.
+- **Only what works.** The editor offers only what [Watch Face Format](https://developer.android.com/training/wearables/wff) version 1 can show, so what you design can be exported.
+
+## From the editor to a watch
+
+**Export** downloads an Android project. Building it needs Java 17 or 21 and the Android SDK, both of which come with Android Studio:
+
+```sh
+unzip pulse-wff.zip && cd pulse
+./gradlew :watchface:assembleDebug
+adb install watchface/build/outputs/apk/debug/watchface-debug.apk
+```
+
+The README inside the download explains how to connect a watch.
+
+## How far it is proven
+
+Every template and kind of layer is checked against Google's version 1 schema, and exported projects have been built into APKs. No export has been recorded on a real watch yet. If you try one, [tell us what you saw](https://github.com/IbiliAze/watchface/issues/new/choose), good or bad.
+
+## Run it yourself
+
+```sh
+mise install     # Node and pnpm, at the versions in mise.toml
+pnpm install
+pnpm dev         # http://localhost:5173
+```
+
+Then see [CONTRIBUTING.md](CONTRIBUTING.md) to change something and [ARCHITECTURE.md](ARCHITECTURE.md) for how it fits together. [docs/](docs/README.md) lists the rest.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). [NOTICE](NOTICE) lists the fonts and other work it includes.
+
+Watchface is not affiliated with Google or Samsung. Wear OS is a trademark of Google LLC, and Galaxy Watch is a trademark of Samsung Electronics Co., Ltd.

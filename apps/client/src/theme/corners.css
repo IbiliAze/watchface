@@ -1,0 +1,26 @@
+/*
+ * Continuous corners: the bend starts gently and turns evenly, as Apple draws it.
+ *
+ * `superellipse(1.4)` over 1.25 times the radius strays from Apple's curve by 0.004 of the radius and cuts as deep as a
+ * plain arc of that radius, so corners keep their size. Not `squircle`, which runs flat and then bends too sharply.
+ *
+ * Every radius token is multiplied by `--corner-scale` (packages/tokens). Browsers that do not draw `corner-shape` keep
+ * the scale at 1 and the plain arcs.
+ */
+:root {
+  --corner-scale: 1;
+}
+@supports (corner-shape: superellipse(1.4)) {
+  :root {
+    --corner-scale: 1.25;
+  }
+}
+
+/* At no specificity, so circles and capsules can say `corner-shape: round` beside their radius. */
+:where(:root body *) {
+  corner-shape: superellipse(1.4);
+}
+:where(:root body *)::before,
+:where(:root body *)::after {
+  corner-shape: inherit;
+}

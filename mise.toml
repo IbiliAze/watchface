@@ -1,0 +1,4 @@
+# The versions CI uses. pnpm matches packageManager in package.json.
+[tools]
+node = "26.12.1"
+pnpm = "11.24.0"

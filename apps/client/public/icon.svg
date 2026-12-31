@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4.37 4.47 39.8 39.8">
+  <!-- Watchface's mark: a dial cut in two and slid apart, for day and night. -->
+  <defs>
+    <linearGradient id="night" gradientUnits="userSpaceOnUse" x1="40.56" y1="22.32" x2="16.12" y2="39.24">
+      <stop stop-color="#9a6bfa" />
+      <stop offset=".45" stop-color="#5b28cc" />
+      <stop offset="1" stop-color="#260c70" />
+    </linearGradient>
+    <linearGradient id="day" gradientUnits="userSpaceOnUse" x1="7.44" y1="9.36" x2="30" y2="26.28">
+      <stop stop-color="#eadcff" />
+      <stop offset=".45" stop-color="#b48cff" />
+      <stop offset="1" stop-color="#7a3fea" />
+    </linearGradient>
+    <radialGradient id="light" gradientUnits="userSpaceOnUse" cx="14.96" cy="10.3" r="13.16">
+      <stop stop-color="#fff" stop-opacity=".5" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </radialGradient>
+    <filter id="soft" filterUnits="userSpaceOnUse" x="-10" y="-10" width="68" height="68"><feGaussianBlur stdDeviation="1.6" /></filter>
+    <clipPath id="lower"><path d="M10.48 24.2a16.92 16.92 0 0 0 33.84 0z" /></clipPath>
+  </defs>
+  <g transform="rotate(-35 24 24)">
+    <path d="M10.48 24.2a16.92 16.92 0 0 0 33.84 0z" fill="url(#night)" />
+    <g clip-path="url(#lower)">
+      <path d="M3.3 26.71a16.92 16.92 0 0 1 33.84 0z" fill="#1c0650" opacity=".62" filter="url(#soft)" />
+    </g>
+    <path d="M3.68 24.78a16.92 16.92 0 0 1 33.84 0z" fill="url(#day)" />
+    <path d="M3.68 24.78a16.92 16.92 0 0 1 33.84 0z" fill="url(#light)" />
+  </g>
+</svg>

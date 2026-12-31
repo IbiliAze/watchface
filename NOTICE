@@ -1,0 +1,52 @@
+Watchface
+Copyright (c) 2026 Ibi Hasanli
+
+Watchface's own code is under the MIT licence (see LICENSE). It includes the
+work of others, listed here with the licence each one is under.
+
+
+Fonts (SIL Open Font License 1.1)
+---------------------------------
+The full licence texts are in apps/client/public/fonts/licences/, and an
+exported project carries the licence of each font it includes.
+
+  Inter               Copyright 2020 The Inter Project Authors
+                      https://github.com/rsms/inter
+  Space Grotesk       Copyright 2020 The Space Grotesk Project Authors
+                      https://github.com/floriankarsten/space-grotesk
+  JetBrains Mono      Copyright 2020 The JetBrains Mono Project Authors
+                      https://github.com/JetBrains/JetBrainsMono
+  Orbitron            Copyright 2018 The Orbitron Project Authors, with
+                      Reserved Font Name "Orbitron"
+                      https://github.com/theleagueof/orbitron
+  DM Serif            Copyright 2014-2018 Adobe, with Reserved Font Name
+                      "Source"; Copyright 2019 Google LLC
+                      https://github.com/googlefonts/dm-fonts
+  Eight Mile Sans     Made from Outfit, Copyright 2021 The Outfit Project
+                      Authors (the interface only; never exported)
+                      https://github.com/Outfitio/Outfit-Fonts
+
+
+Gradle wrapper (Apache License 2.0)
+-----------------------------------
+apps/client/public/wff-template/ holds the unmodified Gradle wrapper, which
+every exported project includes so that it builds without Gradle installed.
+
+  Copyright 2015 the original authors
+  https://github.com/gradle/gradle
+  https://www.apache.org/licenses/LICENSE-2.0
+
+
+Libraries
+---------
+The editor is built with open source packages, among them React, three.js,
+React Three Fiber, Radix, Zustand, JSZip (used under its MIT licence) and
+Lucide's icons. Each package's licence is in its own folder under
+node_modules after an install; `pnpm licenses list --prod` lists them all.
+
+
+Not affiliated
+--------------
+Watchface is an independent project. It is not affiliated with, endorsed by
+or sponsored by Google or Samsung. Wear OS and Android are trademarks of
+Google LLC. Galaxy Watch is a trademark of Samsung Electronics Co., Ltd.

@@ -1,0 +1,23 @@
+{
+  "name": "@watchface/wff",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Writes a watch face document as a Watch Face Format v1 Android project. No DOM, no React.",
+  "license": "MIT",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "test:cov": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@watchface/face": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@vitest/coverage-v8": "^5.1.2",
+    "typescript": "5.6",
+    "vitest": "^5.1.2"
+  }
+}

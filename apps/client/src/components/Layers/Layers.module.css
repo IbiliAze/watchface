@@ -1,0 +1,108 @@
+.list {
+  position: relative;
+  padding: 0 6px 8px;
+}
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  padding: 0 4px 0 8px;
+  border-radius: var(--wf-radius-row);
+  cursor: pointer;
+  user-select: none;
+}
+.row > svg {
+  flex: none;
+  color: var(--wf-dim);
+}
+.row:hover {
+  background: var(--wf-field);
+}
+.row[data-selected='true'] {
+  background: var(--wf-selected);
+}
+.row[data-selected='true'] > svg {
+  color: var(--wf-accent);
+}
+.row[data-hidden='true'] .name {
+  color: var(--wf-dim);
+  text-decoration: line-through;
+}
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.name:focus-visible {
+  outline: none;
+}
+.row:has(.name:focus-visible) {
+  outline: 2px solid var(--wf-accent);
+  outline-offset: -2px;
+}
+.rename {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--wf-radius-inner);
+  background: var(--wf-panel);
+}
+.actions {
+  display: flex;
+}
+/* A layer that is hidden or locked keeps saying so; the rest wait for the pointer. */
+.actions button:not(.kept) {
+  display: none;
+}
+.row:hover .actions button,
+.row:focus-within .actions button,
+.row[data-selected='true'] .actions button {
+  display: inline-grid;
+}
+.empty {
+  padding: 4px 14px 16px;
+  color: var(--wf-dim);
+}
+
+.images {
+  flex: none;
+  border-top: 1px solid var(--wf-line);
+}
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  max-height: 128px;
+  padding: 0 14px 14px;
+  overflow: auto;
+}
+.thumbs button {
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: var(--wf-radius-control);
+  background: var(--wf-field);
+}
+.thumbs button[aria-pressed='true'] {
+  outline: 2px solid var(--wf-accent);
+}
+.thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (pointer: coarse) {
+  .row {
+    height: 44px;
+  }
+  .row .actions button {
+    display: inline-grid;
+  }
+}

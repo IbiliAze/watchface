@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  // No DOM library and no node types: the packages run anywhere, and the compiler holds them to it.
+  "compilerOptions": { "lib": ["ES2022"], "types": [] },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}

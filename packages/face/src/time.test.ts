@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_SAMPLE } from './data';
+import { cssFont, FONTS, fontById } from './fonts';
+import { linearEndpoints, ringText } from './geometry';
+import { complicationPreview, DATE_FORMATS, formatDate, formatTime, handAngles, PROVIDERS } from './time';
+
+/** Monday 9 November 2026, 22:08:30.500. */
+const night = new Date(2026, 10, 9, 22, 8, 30, 500);
+const midnight = new Date(2026, 10, 9, 0, 5, 7);
+
+describe('the time', () => {
+  it('reads in 24 and 12 hours', () => {
+    expect(formatTime(night, true, false)).toBe('22:08');
+    expect(formatTime(night, false, true)).toBe('10:08:30');
+    expect(formatTime(midnight, true, false)).toBe('00:05');
+    expect(formatTime(midnight, false, false)).toBe('12:05');
+  });
+  it('turns the hands, and only a sweeping one between seconds', () => {
+    expect(handAngles(night, false).second).toBe(180);
+    expect(handAngles(night, true).second).toBe(183);
+    expect(handAngles(midnight, false).hour).toBeCloseTo(2.56, 1);
+  });
+  it('writes the date in every format offered', () => {
+    expect(DATE_FORMATS.map((f) => formatDate(night, f.id))).toEqual(['Mon 9', 'Monday', '9 Nov', 'Nov 9', 'Mon 9 Nov']);
+  });
+});
+
+describe('complication previews', () => {
+  it('has something to show for every provider', () => {
+    expect(PROVIDERS.map((p) => complicationPreview(p.id, night).text)).toEqual(['84%', '6,240', '16:42', '9', '14:30']);
+  });
+  it('follows the sample battery and steps', () => {
+    const sample = { ...DEFAULT_SAMPLE, battery: 5, steps: 12345 };
+    expect(complicationPreview('battery', night, sample)).toMatchObject({ text: '5%', progress: 0.05 });
+    expect(complicationPreview('steps', night, sample).text).toBe('12,345');
+  });
+});
+
+describe('geometry', () => {
+  it('runs a gradient from edge to edge at any angle', () => {
+    const up = linearEndpoints(0);
+    expect([up.x0, up.y0, up.x1, up.y1].map(Math.round)).toEqual([-0, 225, 0, -225]);
+    const right = linearEndpoints(90);
+    expect(right.x0).toBeCloseTo(-225);
+    expect(right.x1).toBeCloseTo(225);
+    // Corner to corner on the diagonal.
+    expect(linearEndpoints(135).x1).toBeCloseTo(225);
+    expect(linearEndpoints(135).y1).toBeCloseTo(225);
+  });
+  it('centres a ring’s value when it has no caption', () => {
+    expect(ringText({ width: 100, caption: '' })).toEqual({ value: { size: 24, dy: 0 }, caption: null });
+    const both = ringText({ width: 100, caption: 'STEPS' });
+    expect(both.caption!.dy).toBeLessThan(both.value.dy);
+  });
+});
+
+it('names a font for the canvas, and falls back to the first for one it does not know', () => {
+  expect(cssFont('orbitron', 40, 700)).toBe('700 40px "WF Orbitron", sans-serif');
+  expect(cssFont('inter', 12)).toMatch(/^400 12px/);
+  expect(fontById('gone' as never)).toBe(FONTS[0]);
+});

@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { createDoc, createLayer, LAYER_LABELS } from './defaults';
+import { newPackageId, PACKAGE_ID, packageIdFrom } from './identity';
+import { parseDoc } from './schema';
+import { TEMPLATES } from './templates';
+import type { LayerKind } from './types';
+
+const saved = (doc: unknown) => JSON.parse(JSON.stringify(doc));
+const v1 = () => {
+  const { packageId: _, ...rest } = saved(createDoc('Old face'));
+  return { ...rest, version: 1 };
+};
+
+describe('parseDoc', () => {
+  it('reads back every template and every kind of layer unchanged', () => {
+    const all = createDoc('All', (Object.keys(LAYER_LABELS) as LayerKind[]).map(createLayer));
+    for (const doc of [all, ...TEMPLATES.map((t) => t.build())]) expect(parseDoc(saved(doc))).toEqual(doc);
+  });
+
+  it('opens a version 1 face with everything it had, and gives it an application id', () => {
+    const old = v1();
+    const doc = parseDoc(old);
+    expect(doc).toEqual({ ...old, version: 2, packageId: packageIdFrom(old.id) });
+    expect(doc.packageId).toMatch(PACKAGE_ID);
+  });
+
+  it('gives a version 1 face the same application id every time it is opened', () => {
+    const old = v1();
+    expect(parseDoc(old).packageId).toBe(parseDoc(saved(old)).packageId);
+  });
+
+  it.each([[null], ['a face'], [{}], [{ ...createDoc(), version: 99 }], [{ ...createDoc(), packageId: 'com.bank.app' }]])(
+    'refuses %j',
+    (input) => {
+      expect(() => parseDoc(input)).toThrow();
+    },
+  );
+
+  it('refuses a number too large to draw, which JSON reads as infinite', () => {
+    const text = JSON.stringify(TEMPLATES[0].build()).replace(/"rotation":0/, '"rotation":1e999');
+    expect(JSON.parse(text).layers[0].rotation).toBe(Infinity);
+    expect(() => parseDoc(JSON.parse(text))).toThrow();
+  });
+
+  it('refuses a colour it cannot draw', () => {
+    expect(() => parseDoc({ ...createDoc(), strapColor: 'red' })).toThrow();
+  });
+});
+
+describe('application ids', () => {
+  it('are valid and never shared by two new faces, whatever they are called', () => {
+    const ids = Array.from({ length: 500 }, () => createDoc('Untitled face').packageId);
+    expect(new Set(ids).size).toBe(500);
+    expect(newPackageId()).toMatch(PACKAGE_ID);
+  });
+  it('differ between two old faces', () => {
+    const ids = Array.from({ length: 500 }, (_, i) => packageIdFrom(`face-${i}`));
+    expect(new Set(ids).size).toBe(500);
+    ids.forEach((id) => expect(id).toMatch(PACKAGE_ID));
+  });
+});

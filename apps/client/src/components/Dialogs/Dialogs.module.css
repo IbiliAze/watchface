@@ -1,0 +1,165 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 20px 14px;
+}
+.card {
+  position: relative;
+}
+.choose {
+  display: block;
+  width: 100%;
+  border-radius: var(--wf-radius-menu);
+  text-align: left;
+}
+.choose:focus-visible {
+  outline-offset: 4px;
+}
+/* The face alone, round as it is on the wrist. */
+.dial {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin-bottom: 10px;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--wf-field);
+  color: var(--wf-dim);
+  box-shadow: 0 0 0 1px var(--wf-line);
+  transition: box-shadow 0.15s;
+}
+.choose:hover .dial {
+  box-shadow:
+    0 0 0 3px var(--wf-raised),
+    0 0 0 5px var(--wf-dim);
+}
+.name {
+  display: block;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.about {
+  display: block;
+  color: var(--wf-dim);
+  text-align: center;
+}
+.remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.empty {
+  padding: 28px 0;
+  color: var(--wf-dim);
+  text-align: center;
+}
+
+.checks {
+  display: grid;
+  gap: 9px;
+  margin-bottom: 20px;
+}
+.checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.checks svg {
+  flex: none;
+  margin-top: 1px;
+}
+.ok {
+  color: var(--wf-ok);
+}
+.warn {
+  color: var(--wf-warn);
+}
+.subhead {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.commands {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border-radius: var(--wf-radius-menu);
+  background: var(--wf-field);
+  font:
+    12px/1.7 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.progress {
+  height: 3px;
+  margin-top: 16px;
+  overflow: hidden;
+  border-radius: 2px;
+  corner-shape: round;
+  background: var(--wf-field);
+}
+.progress div {
+  height: 100%;
+  background: var(--wf-text);
+  transition: width 0.2s;
+}
+.result {
+  margin-top: 14px;
+}
+.failed {
+  color: var(--wf-danger);
+}
+
+.columns {
+  columns: 2;
+  column-gap: 32px;
+}
+.columns section {
+  margin-bottom: 20px;
+  break-inside: avoid;
+}
+.columns dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
+}
+.columns dd {
+  color: var(--wf-dim);
+}
+.columns dt {
+  order: 1;
+  text-align: right;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.links a {
+  color: var(--wf-accent);
+}
+.prose {
+  display: grid;
+  max-width: 62ch;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+@media (max-width: 820px) {
+  .columns {
+    columns: 1;
+  }
+}

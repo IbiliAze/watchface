@@ -1,0 +1,28 @@
+.region {
+  position: fixed;
+  bottom: calc(var(--wf-bottom-bar) + 16px);
+  left: 50%;
+  z-index: 80;
+  display: grid;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 14px;
+  border-radius: var(--wf-radius-menu);
+  background: var(--wf-text);
+  color: var(--wf-panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
+}
+.toast button {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--wf-radius-control);
+  font-weight: 600;
+}
+.toast button:hover {
+  background: rgb(128 128 128 / 0.25);
+}

@@ -1,0 +1,8 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# Only esbuild (under vite and vitest) needs its install script: it fetches the platform binary.
+allowBuilds:
+  esbuild: true
+strictDepBuilds: false

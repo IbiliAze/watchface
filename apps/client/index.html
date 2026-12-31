@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#222326" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <!-- The panel colour of the chosen theme until the styles arrive, so the page does not flash. -->
+    <style>
+      html {
+        background: #222326;
+      }
+      html[data-theme='light'] {
+        background: #f8f8f9;
+      }
+    </style>
+    <script>
+      try {
+        const chosen = localStorage.getItem('watchface.theme') ?? localStorage.getItem('facet.theme');
+        document.documentElement.dataset.theme = chosen ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      } catch {}
+    </script>
+    <title>Watchface: design a face for your Galaxy Watch</title>
+    <meta
+      name="description"
+      content="Design a watch face on a live 3D watch in your browser, then export it for Galaxy Watch and other Wear OS watches. Free and open source."
+    />
+    <link rel="canonical" href="https://watchface.cloud/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Watchface" />
+    <meta property="og:title" content="Watchface: design a face for your Galaxy Watch" />
+    <meta
+      property="og:description"
+      content="Design a watch face on a live 3D watch in your browser, then export it for Wear OS. Free and open source."
+    />
+    <meta property="og:url" content="https://watchface.cloud/" />
+    <meta property="og:image" content="https://watchface.cloud/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A watch showing a face made in Watchface" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

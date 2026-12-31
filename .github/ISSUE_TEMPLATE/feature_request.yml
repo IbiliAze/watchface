@@ -1,0 +1,16 @@
+name: Request a feature
+description: Something you would like Watchface to do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to make or do?
+      description: The face you have in mind, or the step that is slow or missing today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How would you like it to work?
+      description: Leave this empty if you only know the problem. A sketch or a picture of a watch that does it is welcome.

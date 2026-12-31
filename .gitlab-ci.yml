@@ -1,0 +1,64 @@
+# A release: push a tag such as v0.2.0, and this checks it, builds the site and publishes it to watchface.cloud with
+# GitLab Pages. Nothing else starts a pipeline; `pnpm check` is the gate before a push, and GitHub runs the same checks
+# on pull requests (docs/adrs/0005). How to release: docs/runbooks/release.md.
+stages: [test, build, deploy]
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+
+# BUILD_RUNNER_TAG, the tag of the runner the jobs go to, is a CI/CD variable of the GitLab project. It is not written
+# here because this file is public.
+variables:
+  NODE_IMAGE: node:26.12.1
+
+# The runner is a shell runner, which ignores `image:`, so each job runs Node in a container of its own, as the runner's
+# user so that the files it writes can be cleaned up.
+.node:
+  tags: [$BUILD_RUNNER_TAG]
+  before_script:
+    - |
+      in_node() {
+        docker run --rm --name "node-$CI_JOB_ID" --cpus 2 --memory 4g -v "$CI_PROJECT_DIR":/app -w /app \
+          -u "$(id -u):$(id -g)" -e HOME=/tmp -e PNPM_STORE=/app/.ci/pnpm "$NODE_IMAGE" sh scripts/ci.sh "$@"
+      }
+  after_script:
+    - docker rm -f "node-$CI_JOB_ID" >/dev/null 2>&1 || true
+  cache:
+    key: { files: [pnpm-lock.yaml] }
+    paths: [.ci/pnpm]
+
+test:
+  extends: .node
+  stage: test
+  script:
+    - in_node sh -ec "node scripts/check-release.mjs $CI_COMMIT_TAG; pnpm typecheck; pnpm format:check; pnpm test:cov"
+
+test:schema:
+  extends: .node
+  stage: test
+  script:
+    - in_node pnpm validate-wff
+
+build:
+  extends: .node
+  stage: build
+  script:
+    - in_node pnpm build
+  artifacts:
+    paths: [apps/client/dist]
+    expire_in: 1 week
+
+pages:
+  stage: deploy
+  tags: [$BUILD_RUNNER_TAG]
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - test -f apps/client/dist/index.html
+  environment:
+    name: production
+    url: https://watchface.cloud
+  resource_group: production
+  pages:
+    publish: apps/client/dist

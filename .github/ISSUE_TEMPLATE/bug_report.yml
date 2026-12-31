@@ -1,0 +1,47 @@
+name: Report a bug
+description: Something in the editor or in an exported face does not work.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead. A screenshot helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it go wrong?
+      options:
+        - In the editor
+        - When building the exported project
+        - On the watch
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Watchface version
+      description: In the editor's menu, under About.
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      placeholder: Chrome 150 on macOS
+  - type: input
+    id: watch
+    attributes:
+      label: Watch
+      description: Only if it goes wrong on the watch. The model and its Wear OS version.
+      placeholder: Galaxy Watch7 44mm, Wear OS 5
+  - type: textarea
+    id: design
+    attributes:
+      label: Design file
+      description: >-
+        If one face shows the problem, choose "Save design file" in the editor's menu, zip the file and drag it here.
+        It holds everything in the face, its pictures too, and this page is public.

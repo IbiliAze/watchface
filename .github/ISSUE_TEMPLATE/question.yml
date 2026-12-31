@@ -1,0 +1,11 @@
+name: Ask a question
+description: How to do something, or whether it can be done.
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you like to know?
+      description: Say what you have tried, if you have tried something.
+    validations:
+      required: true

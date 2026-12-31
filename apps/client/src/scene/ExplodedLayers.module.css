@@ -1,0 +1,26 @@
+.label {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--wf-radius-control);
+  background: var(--wf-panel);
+  color: var(--wf-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.label .name {
+  max-width: 0;
+  overflow: hidden;
+  transition:
+    max-width 0.2s,
+    margin 0.2s;
+}
+.label.open .name {
+  max-width: 160px;
+  margin-left: 6px;
+}
+.label.selected {
+  background: var(--wf-accent);
+  color: var(--wf-on-accent);
+}

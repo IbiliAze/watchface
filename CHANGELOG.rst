@@ -1,0 +1,46 @@
+Changelog
+=========
+
+What changes for someone who designs faces, newest first. A release's date is added on the day it is tagged;
+``scripts/check-release.mjs`` stops a tag without one.
+
+0.2.0 (unreleased)
+------------------
+
+The app is now called Watchface (it was Facet), it lives at https://watchface.cloud, and it is open source.
+
+**Before you update**
+
+- **A face already on your watch installs once more as a new app.** Every face now has a permanent app ID of its own.
+  Remove the old copy from the watch after installing the new one. From then on, exports update the face in place.
+- **Faces saved at another address stay there.** A browser keeps them per address. Open the old address, choose "Save
+  design file" for each face, then "Import" them here.
+
+**Added**
+
+- Live data: steps, step goal, battery, unread notifications, moon phase, and AM or PM, as text, a ring, a bar or a
+  picture. Sample data in the bottom bar shows how a face looks through the day.
+- Two templates: Stride, with rings for steps and battery, and Luna, with the moon's phase.
+- Resize layers on the watch with handles, snap to other layers, and align a layer to the face.
+- An estimate of how much of the screen an Always-On face lights, against Google's limit of 15%.
+- Undo for a deleted face.
+- A Feedback menu for bugs, ideas and questions, on GitHub. Nothing is sent until you post it there.
+- Each export carries the licences of the fonts it includes.
+
+**Changed**
+
+- A new mark: a dial cut in two and slid apart, for day and night.
+- A new interface: layers on the left, settings on the right, time and preview along the bottom, in light and dark, on
+  a computer or a phone.
+- Smooth, continuous corners in browsers that can draw them.
+- The Pulse template's steps ring now fills on the watch.
+
+**Fixed**
+
+- Two faces with the same name no longer replace each other on the watch.
+- An export installs over the previous one: its version number now rises each time.
+
+0.1.0 (2026-12-04)
+------------------
+
+The first version, as Facet: nine kinds of layer on a 3D watch, five templates, and export to a Watch Face Format project.

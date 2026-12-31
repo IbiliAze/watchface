@@ -1,0 +1,369 @@
+.iconButton {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--wf-radius-control);
+  color: var(--wf-dim);
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+.iconButton:hover:not(:disabled) {
+  background: var(--wf-field-hover);
+  color: var(--wf-text);
+}
+.iconButton[aria-pressed='true'] {
+  background: var(--wf-selected);
+  color: var(--wf-accent);
+}
+.iconButton:disabled {
+  opacity: 0.4;
+}
+.small {
+  width: 24px;
+  height: 24px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: none;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--wf-radius-control);
+  background: var(--wf-field);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.12s;
+}
+.button:hover:not(:disabled) {
+  background: var(--wf-field-hover);
+}
+.button:disabled {
+  opacity: 0.5;
+}
+/* The one main action: ink on paper, so the accent keeps its single meaning. */
+.primary,
+.primary:hover:not(:disabled) {
+  background: var(--wf-text);
+  color: var(--wf-panel);
+}
+.primary:hover:not(:disabled) {
+  opacity: 0.88;
+}
+.quiet {
+  background: none;
+}
+
+.tip {
+  z-index: 70;
+  padding: 5px 8px;
+  border-radius: var(--wf-radius-control);
+  background: var(--wf-text);
+  color: var(--wf-panel);
+  font-size: 12px;
+  user-select: none;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  min-height: 30px;
+  gap: 8px;
+}
+.fieldLabel {
+  color: var(--wf-dim);
+}
+.fieldValue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.slider {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  height: 24px;
+  touch-action: none;
+}
+.track {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  corner-shape: round;
+  background: var(--wf-field-hover);
+}
+.range {
+  position: absolute;
+  height: 100%;
+  border-radius: 2px;
+  corner-shape: round;
+  background: var(--wf-dim);
+}
+.thumb {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--wf-panel);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--wf-text);
+}
+.thumb:focus-visible {
+  outline-offset: 0;
+}
+.sliderValue {
+  flex: none;
+  width: 40px;
+  text-align: right;
+}
+
+.number {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  min-width: 0;
+  border-radius: var(--wf-radius-control);
+  background: var(--wf-field);
+}
+.number:hover {
+  background: var(--wf-field-hover);
+}
+.number:focus-within {
+  outline: 2px solid var(--wf-accent);
+  outline-offset: -1px;
+}
+.scrub {
+  display: grid;
+  place-items: center;
+  flex: none;
+  align-self: stretch;
+  min-width: 26px;
+  padding: 0 2px 0 6px;
+  color: var(--wf-dim);
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+.number input {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0 0 0 4px;
+  border: 0;
+  outline: 0;
+  background: none;
+}
+.suffix {
+  padding-right: 8px;
+  color: var(--wf-dim);
+}
+
+.segmented {
+  display: flex;
+  width: 100%;
+  padding: 2px;
+  border-radius: var(--wf-radius-control);
+  background: var(--wf-field);
+}
+.segmented.wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.segmented button {
+  flex: 1;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: var(--wf-radius-inner);
+  color: var(--wf-dim);
+  white-space: nowrap;
+}
+.segmented button:hover {
+  color: var(--wf-text);
+}
+.segmented button[aria-checked='true'] {
+  background: var(--wf-panel);
+  color: var(--wf-text);
+  font-weight: 500;
+}
+
+.switch {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  corner-shape: round;
+  background: var(--wf-field-hover);
+  box-shadow: inset 0 0 0 1px var(--wf-dim);
+  transition: background 0.15s;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--wf-dim);
+  transition:
+    transform 0.15s,
+    background 0.15s;
+}
+.switch[aria-checked='true'] {
+  background: var(--wf-text);
+  box-shadow: none;
+}
+.switch[aria-checked='true']::after {
+  background: var(--wf-panel);
+  transform: translateX(14px);
+}
+
+.select {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+.select select {
+  width: 100%;
+  height: 28px;
+  padding: 0 24px 0 8px;
+  border: 0;
+  border-radius: var(--wf-radius-control);
+  background: var(--wf-field);
+  appearance: none;
+  cursor: pointer;
+}
+.select select:hover {
+  background: var(--wf-field-hover);
+}
+.select svg {
+  position: absolute;
+  top: 8px;
+  right: 7px;
+  color: var(--wf-dim);
+  pointer-events: none;
+}
+
+.textInput {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--wf-radius-control);
+  background: var(--wf-field);
+}
+
+.swatch {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  corner-shape: round;
+  box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.45);
+}
+.swatch[aria-pressed='true'] {
+  outline: 2px solid var(--wf-accent);
+  outline-offset: 2px;
+}
+
+.colorButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px 0 5px;
+  border-radius: var(--wf-radius-control);
+  background: var(--wf-field);
+}
+.colorButton:hover {
+  background: var(--wf-field-hover);
+}
+.colorButton .swatch {
+  width: 18px;
+  height: 18px;
+}
+.popover {
+  z-index: 60;
+  width: 232px;
+  padding: 12px;
+  border: 1px solid var(--wf-line);
+  border-radius: var(--wf-radius-menu);
+  background: var(--wf-raised);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+}
+.colorPop {
+  display: grid;
+  gap: 12px;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+.swatches .swatch {
+  width: 20px;
+  height: 20px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nativeColor {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--wf-radius-control);
+  background: none;
+  cursor: pointer;
+}
+
+/* Fingers need more room than a pointer. */
+@media (pointer: coarse) {
+  /* A switch keeps its size; the area that answers a tap grows around it. */
+  .switch::before {
+    content: '';
+    position: absolute;
+    inset: -11px -8px;
+  }
+  .iconButton,
+  .button {
+    min-width: 40px;
+    height: 40px;
+  }
+  .number,
+  .textInput,
+  .colorButton,
+  .select select,
+  .segmented button {
+    height: 38px;
+  }
+  .select svg {
+    top: 13px;
+  }
+  .field {
+    min-height: 40px;
+  }
+  .thumb {
+    width: 22px;
+    height: 22px;
+  }
+}
