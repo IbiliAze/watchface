@@ -1,6 +1,6 @@
 {
   "name": "@watchface/client",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "The Watchface editor: a static single page app.",
   "license": "MIT",

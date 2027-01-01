@@ -1,8 +1,8 @@
 {
   "name": "@watchface/wff",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "Writes a watch face document as a Watch Face Format v1 Android project. No DOM, no React.",
+  "description": "Writes a watch face document as a Watch Face Format Android project. No DOM, no React.",
   "license": "MIT",
   "type": "module",
   "exports": "./src/index.ts",

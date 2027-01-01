@@ -1,6 +1,6 @@
 {
   "name": "watchface",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Design watch faces for Wear OS on a live 3D watch, then export a Watch Face Format project.",
   "license": "MIT",

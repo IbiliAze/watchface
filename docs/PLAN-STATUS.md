@@ -1,6 +1,6 @@
 # Status of the 0.2.0 plan
 
-As of 2026-12-31. The plan is in [PLAN.md](PLAN.md).
+As of 2027-01-01. The plan is in [PLAN.md](PLAN.md).
 
 | Phase | Status |
 |---|---|
@@ -26,7 +26,7 @@ As of 2026-12-31. The plan is in [PLAN.md](PLAN.md).
 
 ## Changed from the plan
 
-- Heart rate is left out until a real watch is seen to show it ([0006](adrs/0006-live-data-ships-only-when-the-format-documents-it.md)).
+- Heart rate was left out of 0.2.0 ([0006](adrs/0006-live-data-ships-only-when-the-format-documents-it.md)). It came with 0.3.0, as a complication, for watches with Wear OS 5 ([0007](adrs/0007-a-face-is-exported-in-the-lowest-version-it-needs.md)).
 - AM or PM is exported with `AMPM_STRING`, which Google documents. The plan named `AMPM_STRING_SHORT`, which it does not.
 - Pulse and Stride hide their rings in Always-On. With them, Stride lit 29% of the screen, and the limit is 15%.
 - Continuous corners were added while the workspace was being built.
