@@ -6,6 +6,7 @@ import {
   DEFAULT_SAMPLE,
   RADIAL_RADIUS,
   complicationPreview,
+  complicationText,
   cssFont,
   dataProgress,
   dataText,
@@ -344,12 +345,15 @@ function drawComplication(ctx: Ctx, l: ComplicationLayer, env: DrawEnv) {
   ctx.fillStyle = text;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = cssFont(l.font, l.size * 0.13, 600);
-  ctx.globalAlpha *= 0.7;
-  ctx.fillText(p.title, 0, -l.size * 0.16);
-  ctx.globalAlpha /= 0.7;
-  ctx.font = cssFont(l.font, l.size * 0.24, 600);
-  ctx.fillText(p.text, 0, l.size * 0.08);
+  const at = complicationText(l);
+  if (at.caption) {
+    ctx.font = cssFont(l.font, at.caption.size, 600);
+    ctx.globalAlpha *= CAPTION_ALPHA;
+    ctx.fillText(p.title, 0, at.caption.dy);
+    ctx.globalAlpha /= CAPTION_ALPHA;
+  }
+  ctx.font = cssFont(l.font, at.value.size, 600);
+  ctx.fillText(p.text, 0, at.value.dy);
 }
 
 /* ----------------------------------- live data ---------------------------------- */

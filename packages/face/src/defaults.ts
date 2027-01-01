@@ -95,6 +95,7 @@ export function createLayer(kind: LayerKind): Layer {
         provider: 'battery',
         size: 84,
         style: 'ring',
+        showTitle: true,
         ringColor: ACCENT,
         trackColor: '#ffffff22',
         textColor: '#ffffff',

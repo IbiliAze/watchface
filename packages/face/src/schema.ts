@@ -74,7 +74,7 @@ const layer = z
     z.object({
       ...base,
       kind: z.literal('date'),
-      format: z.enum(['EEE d', 'EEEE', 'd MMM', 'MMM d', 'EEE d MMM']),
+      format: z.enum(['d', 'EEE d', 'EEEE', 'd MMM', 'MMM d', 'EEE d MMM']),
       font,
       size: z.number(),
       color,
@@ -86,6 +86,8 @@ const layer = z
       provider: z.enum(['steps', 'battery', 'date', 'nextEvent', 'sunrise']),
       size: z.number(),
       style: z.enum(['ring', 'plain']),
+      // Faces saved before 0.3.0 have no such field, and show the title.
+      showTitle: z.boolean().default(true),
       ringColor: color,
       trackColor: hex,
       textColor: color,

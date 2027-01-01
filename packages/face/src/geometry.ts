@@ -26,3 +26,7 @@ export function ringText({ width, caption }: { width: number; caption: string })
   const value = { size: width * 0.24, dy: caption ? width * 0.08 : 0 };
   return { value, caption: caption ? { size: width * 0.13, dy: -width * 0.16 } : null };
 }
+
+/** The same for a complication, whose title comes from the watch. */
+export const complicationText = ({ size, showTitle }: { size: number; showTitle: boolean }) =>
+  ringText({ width: size, caption: showTitle ? 'title' : '' });

@@ -115,6 +115,9 @@ export function KindFields({ layer }: { layer: Layer }) {
               </Field>
             </>
           )}
+          <Field label="Title">
+            <Switch label="Title" checked={layer.showTitle} onChange={(v) => set('showTitle', v)} />
+          </Field>
           <Field label="Text">
             <ColorField label="Text" value={layer.textColor} onChange={(v) => set('textColor', v)} />
           </Field>
@@ -122,6 +125,9 @@ export function KindFields({ layer }: { layer: Layer }) {
             <Select label="Font" value={layer.font} options={FONT_OPTS} onChange={(v) => set('font', v)} />
           </Field>
           <Note>Whoever wears the face can choose other data on the watch.</Note>
+          {layer.provider === 'date' && (
+            <Note>The watch decides how it writes the date here. For the number alone, add a Date layer with the format “7”.</Note>
+          )}
           {layer.provider === 'steps' && layer.style === 'ring' && (
             <>
               <Note>Watches send steps here as text only, so this ring stays empty. A live ring fills up.</Note>

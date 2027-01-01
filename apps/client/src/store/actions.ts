@@ -54,7 +54,7 @@ export function deleteWithUndo(meta: Pick<DocMeta, 'id' | 'name'>) {
 }
 
 /** Swaps a Steps complication for a ring the face fills by itself, in the same place and colours. One undo step. */
-export function makeLiveRing({ id, size, ringColor, trackColor, textColor, font, ...from }: ComplicationLayer) {
+export function makeLiveRing({ id, size, ringColor, trackColor, textColor, font, showTitle, ...from }: ComplicationLayer) {
   const { x, y, rotation, scale, opacity, name, visible, locked, ambientVisible } = from;
   const ring: DataLayer = {
     ...(createLayer('data') as DataLayer),
@@ -63,6 +63,7 @@ export function makeLiveRing({ id, size, ringColor, trackColor, textColor, font,
     thickness: Math.max(3, Math.round(size * COMPLICATION_RING_RATIO)),
     color: ringColor,
     ...{ trackColor, textColor, font },
+    ...(showTitle ? {} : { caption: '' }),
   };
   useDesign.getState().update((d) => {
     const i = d.layers.findIndex((l) => l.id === id);

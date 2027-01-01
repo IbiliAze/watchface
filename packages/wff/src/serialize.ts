@@ -17,6 +17,7 @@ import {
   CAPTION_ALPHA,
   COMPLICATION_RING_RATIO,
   RADIAL_RADIUS,
+  complicationText,
   WIDEST,
   formatTime,
   linearEndpoints,
@@ -194,6 +195,7 @@ const usesPlain = (layer: Layer) => renderedColors(layer).some((c) => c !== ACCE
 /* --------------------------------------------------------- date templates */
 
 const DATE_PARTS: Record<DateFormat, { fmt: string; params: string[] }> = {
+  d: { fmt: '%d', params: ['[DAY]'] },
   'EEE d': { fmt: '%s %d', params: ['[DAY_OF_WEEK_S]', '[DAY]'] },
   EEEE: { fmt: '%s', params: ['[DAY_OF_WEEK_F]'] },
   'd MMM': { fmt: '%d %s', params: ['[DAY]', '[MONTH_S]'] },
@@ -645,29 +647,32 @@ function complicationSlot(layer: ComplicationLayer, id: number, textBlock: TextB
           '        </PartDraw>',
         ]
       : [];
-  const titleSize = s * 0.13;
-  const valueSize = s * 0.24;
+  const at = complicationText(layer);
   const texts = [
+    ...(at.caption
+      ? [
+          textBlock({
+            x: 0,
+            y: s / 2 + at.caption.dy - at.caption.size * 0.75,
+            w: s,
+            h: at.caption.size * 1.5,
+            font: layer.font,
+            size: at.caption.size,
+            weight: 600,
+            color: layer.textColor,
+            alpha: CAPTION_ALPHA,
+            content: '<Template>%s<Parameter expression="[COMPLICATION.TITLE]"/></Template>',
+            indent: '        ',
+          }),
+        ]
+      : []),
     textBlock({
       x: 0,
-      y: s * 0.34 - titleSize * 0.75,
+      y: s / 2 + at.value.dy - at.value.size * 0.7,
       w: s,
-      h: titleSize * 1.5,
+      h: at.value.size * 1.4,
       font: layer.font,
-      size: titleSize,
-      weight: 600,
-      color: layer.textColor,
-      alpha: 0.7,
-      content: '<Template>%s<Parameter expression="[COMPLICATION.TITLE]"/></Template>',
-      indent: '        ',
-    }),
-    textBlock({
-      x: 0,
-      y: s * 0.58 - valueSize * 0.7,
-      w: s,
-      h: valueSize * 1.4,
-      font: layer.font,
-      size: valueSize,
+      size: at.value.size,
       weight: 600,
       color: layer.textColor,
       content: '<Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>',

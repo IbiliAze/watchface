@@ -72,3 +72,9 @@ it('adds and removes accent colours, and never removes the last', async () => {
   expect(count()).toBe(1);
   expect(screen.queryByRole('button', { name: 'Remove this accent colour' })).toBeNull();
 });
+
+it('hides the title of a complication', async () => {
+  show('complication');
+  await userEvent.click(screen.getByRole('switch', { name: 'Title' }));
+  expect(layer()).toMatchObject({ showTitle: false });
+});

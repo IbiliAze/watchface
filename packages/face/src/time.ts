@@ -15,6 +15,7 @@ const DOW_F = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday',
 const MON_S = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export const DATE_FORMATS: { id: DateFormat; label: string }[] = [
+  { id: 'd', label: '7' },
   { id: 'EEE d', label: 'Mon 7' },
   { id: 'EEEE', label: 'Monday' },
   { id: 'd MMM', label: '7 Nov' },
@@ -27,6 +28,8 @@ export function formatDate(date: Date, fmt: DateFormat): string {
   const d = date.getDate();
   const mon = MON_S[date.getMonth()];
   switch (fmt) {
+    case 'd':
+      return String(d);
     case 'EEE d':
       return `${dow} ${d}`;
     case 'EEEE':

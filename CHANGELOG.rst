@@ -11,6 +11,8 @@ What changes for someone who designs faces, newest first. A release's date is ad
 
 - A menu on each layer to rename it, and to bring it forward or send it back. F2 renames the selected layer, and
   Ctrl or Command with ``]`` and ``[`` moves it; with Shift, all the way.
+- A switch to hide a complication's title, which centres its value.
+- A date as its number alone.
 
 0.2.0 (2026-12-31)
 ------------------

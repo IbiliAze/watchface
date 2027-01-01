@@ -100,7 +100,7 @@ export interface DigitalTimeLayer extends BaseLayer {
   weight: number;
 }
 
-export type DateFormat = 'EEE d' | 'EEEE' | 'd MMM' | 'MMM d' | 'EEE d MMM';
+export type DateFormat = 'd' | 'EEE d' | 'EEEE' | 'd MMM' | 'MMM d' | 'EEE d MMM';
 
 export interface DateLayer extends BaseLayer {
   kind: 'date';
@@ -118,6 +118,8 @@ export interface ComplicationLayer extends BaseLayer {
   provider: ComplicationProvider;
   size: number; // diameter
   style: 'ring' | 'plain';
+  /** The small word above the value, which the watch supplies. */
+  showTitle: boolean;
   ringColor: Color;
   trackColor: string;
   textColor: Color;

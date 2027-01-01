@@ -221,6 +221,19 @@ describe('WFF serializer', () => {
       // The title is 70% of a colour that is itself half see-through.
       expect(xml).toContain('color="#5AFFFFFF"');
     });
+    it('writes a date as its number alone', () => {
+      const { xml } = build('date', { format: 'd' });
+      dump('date-number', xml);
+      expect(xml).toContain('<Template>%d<Parameter expression="[DAY]"/></Template>');
+    });
+    it('leaves out a complication’s title and centres its value', () => {
+      const { xml } = build('complication', { size: 100, showTitle: false });
+      dump('no-title', xml);
+      expect(xml).not.toContain('COMPLICATION.TITLE');
+      // 24 high at the centre of 100, in a box 1.4 times that.
+      expect(xml).toContain('<PartText x="0" y="33" width="100" height="34">');
+      expect(build('complication', {}).xml).toContain('COMPLICATION.TITLE');
+    });
     it('names a face that has no name', () => {
       expect(buildWatchFace(createDoc('', []), measure).strings.app_name).toBe('Watch face');
       expect(weightName(5000)).toBe('NORMAL');

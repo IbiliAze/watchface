@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SAMPLE } from './data';
 import { cssFont, FONTS, fontById } from './fonts';
-import { linearEndpoints, ringText } from './geometry';
+import { complicationText, linearEndpoints, ringText } from './geometry';
 import { complicationPreview, DATE_FORMATS, formatDate, formatTime, handAngles, PROVIDERS } from './time';
 
 /** Monday 9 November 2026, 22:08:30.500. */
@@ -21,7 +21,7 @@ describe('the time', () => {
     expect(handAngles(midnight, false).hour).toBeCloseTo(2.56, 1);
   });
   it('writes the date in every format offered', () => {
-    expect(DATE_FORMATS.map((f) => formatDate(night, f.id))).toEqual(['Mon 9', 'Monday', '9 Nov', 'Nov 9', 'Mon 9 Nov']);
+    expect(DATE_FORMATS.map((f) => formatDate(night, f.id))).toEqual(['9', 'Mon 9', 'Monday', '9 Nov', 'Nov 9', 'Mon 9 Nov']);
   });
 });
 
@@ -51,6 +51,10 @@ describe('geometry', () => {
     expect(ringText({ width: 100, caption: '' })).toEqual({ value: { size: 24, dy: 0 }, caption: null });
     const both = ringText({ width: 100, caption: 'STEPS' });
     expect(both.caption!.dy).toBeLessThan(both.value.dy);
+  });
+  it('centres a complication’s value when its title is hidden', () => {
+    expect(complicationText({ size: 100, showTitle: false })).toEqual({ value: { size: 24, dy: 0 }, caption: null });
+    expect(complicationText({ size: 100, showTitle: true }).caption).toEqual({ size: 13, dy: -16 });
   });
 });
 

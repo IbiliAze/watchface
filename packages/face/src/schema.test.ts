@@ -29,6 +29,17 @@ describe('parseDoc', () => {
     expect(parseDoc(old).packageId).toBe(parseDoc(saved(old)).packageId);
   });
 
+  /** A face of today without the fields that releases since 0.2.0 added to its layers. */
+  const before = (kind: LayerKind, ...added: string[]) => {
+    const doc = saved(createDoc('Older', [createLayer(kind)]));
+    for (const field of added) delete doc.layers[0][field];
+    return doc;
+  };
+
+  it('opens a complication from before titles could be hidden, with its title', () => {
+    expect(parseDoc(before('complication', 'showTitle')).layers[0]).toMatchObject({ showTitle: true });
+  });
+
   it.each([[null], ['a face'], [{}], [{ ...createDoc(), version: 99 }], [{ ...createDoc(), packageId: 'com.bank.app' }]])(
     'refuses %j',
     (input) => {
