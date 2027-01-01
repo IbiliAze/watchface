@@ -50,6 +50,43 @@ it('nudges, duplicates, deletes and undoes from the keyboard', async () => {
   expect(doc().layers).toHaveLength(7);
 });
 
+it('moves the selected layer through the stack from the keyboard, and leaves the panels alone', () => {
+  const time = doc().layers.find((l) => l.kind === 'digitalTime')!;
+  act(() => useUI.getState().select(time.id));
+  const at = () => doc().layers.findIndex((l) => l.id === time.id);
+  const press = (key: string, code: string, shiftKey = false) => fireEvent.keyDown(document.body, { key, code, shiftKey, ctrlKey: true });
+  const from = at();
+  press(']', 'BracketRight');
+  expect(at()).toBe(from + 1);
+  press('[', 'BracketLeft');
+  expect(at()).toBe(from);
+  press('{', 'BracketLeft', true);
+  expect(at()).toBe(0);
+  press('}', 'BracketRight', true);
+  expect(at()).toBe(doc().layers.length - 1);
+  // At the front already: nothing to undo.
+  const steps = useDesign.getState().past.length;
+  press('}', 'BracketRight', true);
+  expect(useDesign.getState().past).toHaveLength(steps);
+  expect(screen.getAllByRole('complementary')).toHaveLength(2);
+});
+
+it('renames the selected layer with F2, and opens the list for it', async () => {
+  const time = doc().layers.find((l) => l.kind === 'digitalTime')!;
+  act(() => useUI.setState({ selectedId: time.id, leftOpen: false }));
+  await userEvent.keyboard('{F2}');
+  await userEvent.keyboard('Clock{Enter}');
+  expect(doc().layers.find((l) => l.id === time.id)!.name).toBe('Clock');
+});
+
+it('keeps the letters typed in an open menu for the menu', async () => {
+  act(() => useUI.setState({ ambient: false }));
+  await userEvent.click(screen.getByRole('button', { name: 'Add a layer' }));
+  await screen.findByRole('menu');
+  await userEvent.keyboard('a');
+  expect(useUI.getState().ambient).toBe(false);
+});
+
 it('moves a focused slider without also moving the selected layer', () => {
   const time = doc().layers.find((l) => l.kind === 'digitalTime')!;
   useUI.getState().select(time.id);

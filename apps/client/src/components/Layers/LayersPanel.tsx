@@ -1,19 +1,82 @@
 import type { Layer } from '@watchface/face';
 import { Reorder } from 'framer-motion';
-import { Eye, EyeOff, ImagePlus, Lock, LockOpen } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import {
+  ArrowDown,
+  ArrowUp,
+  BringToFront,
+  Ellipsis,
+  Eye,
+  EyeOff,
+  ImagePlus,
+  Lock,
+  LockOpen,
+  Pencil,
+  SendToBack,
+  type LucideIcon,
+} from 'lucide-react';
+import type { ReactNode } from 'react';
+import { KEYS } from '../../shortcuts/table';
+import { arrange, arrangeIndex, startRename, type Arrange } from '../../store/actions';
 import { useDesign } from '../../store/designStore';
 import { useUI } from '../../store/uiStore';
-import { IconButton } from '../common/controls';
+import { cx, IconButton } from '../common/controls';
+import controls from '../common/controls.module.css';
+import { Menu, MenuItem, MenuSeparator } from '../common/Menu';
 import { PanelBody, PanelHead } from '../common/Panel';
 import { AddLayer, useImagePicker } from './AddLayer';
 import { LAYER_ICONS } from './layerIcons';
 import css from './Layers.module.css';
 
+const ARRANGE: { to: Arrange; label: string; icon: LucideIcon }[] = [
+  { to: 'front', label: 'Bring to front', icon: BringToFront },
+  { to: 'forward', label: 'Bring forward', icon: ArrowUp },
+  { to: 'backward', label: 'Send backward', icon: ArrowDown },
+  { to: 'back', label: 'Send to back', icon: SendToBack },
+];
+
+function LayerMenu({ layer }: { layer: Layer }) {
+  const layers = useDesign((s) => s.doc.layers);
+  return (
+    <Menu
+      align="end"
+      // The row of a selected layer keeps its buttons in view, so the menu stays where it opened.
+      onOpenChange={(open) => open && useUI.getState().select(layer.id)}
+      keepFocus={() => useUI.getState().renamingId !== null}
+      trigger={
+        <button
+          type="button"
+          className={cx(controls.iconButton, controls.small)}
+          aria-label={`More for ${layer.name}`}
+          title="Rename or move in the stack"
+        >
+          <Ellipsis size={14} />
+        </button>
+      }
+    >
+      <MenuItem icon={Pencil} hint={KEYS.rename} onSelect={() => startRename(layer.id)}>
+        Rename
+      </MenuItem>
+      <MenuSeparator />
+      {ARRANGE.map(({ to, label, icon }) => (
+        <MenuItem
+          key={to}
+          icon={icon}
+          hint={KEYS[to]}
+          disabled={arrangeIndex(layers, layer.id, to) === null}
+          onSelect={() => arrange(layer.id, to)}
+        >
+          {label}
+        </MenuItem>
+      ))}
+    </Menu>
+  );
+}
+
 function LayerRow({ layer }: { layer: Layer }) {
   const selected = useUI((s) => s.selectedId === layer.id);
-  const [renaming, setRenaming] = useState(false);
+  const renaming = useUI((s) => s.renamingId === layer.id);
   const { select, set } = useUI.getState();
+  const stopRenaming = () => set({ renamingId: null });
   const change = (recipe: (l: Layer) => void) => useDesign.getState().updateLayer(layer.id, (l) => recipe(l as Layer));
   const Icon = LAYER_ICONS[layer.kind];
   return (
@@ -40,15 +103,15 @@ function LayerRow({ layer }: { layer: Layer }) {
           onBlur={(e) => {
             const v = e.target.value.trim();
             if (v && v !== layer.name) change((l) => void (l.name = v));
-            setRenaming(false);
+            stopRenaming();
           }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') e.currentTarget.blur();
-            if (e.key === 'Escape') setRenaming(false);
+            if (e.key === 'Escape') stopRenaming();
           }}
         />
       ) : (
-        <button type="button" className={css.name} aria-pressed={selected} onDoubleClick={() => setRenaming(true)}>
+        <button type="button" className={css.name} aria-pressed={selected} onDoubleClick={() => startRename(layer.id)}>
           {layer.name}
         </button>
       )}
@@ -67,6 +130,7 @@ function LayerRow({ layer }: { layer: Layer }) {
         >
           {layer.visible ? <Eye size={14} /> : <EyeOff size={14} />}
         </RowAction>
+        <LayerMenu layer={layer} />
       </span>
     </Reorder.Item>
   );

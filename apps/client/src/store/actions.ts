@@ -7,8 +7,30 @@ import { useUI } from './uiStore';
 /** Opens a face in the editor, from any dialog. Autosave stores it. */
 export function openDoc(doc: WatchFaceDoc) {
   useDesign.getState().load(doc);
-  useUI.getState().set({ selectedId: null, hoverId: null, accentIndex: 0, ambient: false, exploded: false, panel: 'none' });
+  useUI
+    .getState()
+    .set({ selectedId: null, hoverId: null, renamingId: null, accentIndex: 0, ambient: false, exploded: false, panel: 'none' });
 }
+
+export type Arrange = 'front' | 'forward' | 'backward' | 'back';
+
+/** Where `to` puts a layer in the stack, or null when it is there already. */
+export function arrangeIndex(layers: readonly { id: string }[], id: string, to: Arrange): number | null {
+  const from = layers.findIndex((l) => l.id === id);
+  if (from < 0) return null;
+  const top = layers.length - 1;
+  const at = { front: top, forward: Math.min(top, from + 1), backward: Math.max(0, from - 1), back: 0 }[to];
+  return at === from ? null : at;
+}
+
+export function arrange(id: string, to: Arrange) {
+  const { doc, moveLayer } = useDesign.getState();
+  const at = arrangeIndex(doc.layers, id, to);
+  if (at !== null) moveLayer(id, at);
+}
+
+/** Opens a layer's name for typing in the list, which has to be in view for that. */
+export const startRename = (id: string) => useUI.getState().set({ renamingId: id, leftOpen: true, tab: 'layers' });
 
 export function copyOpenDoc() {
   const copy = copyDoc(useDesign.getState().doc);

@@ -1,15 +1,19 @@
 import { useEffect } from 'react';
+import { arrange, startRename } from '../store/actions';
 import { useDesign } from '../store/designStore';
 import { useUI } from '../store/uiStore';
 
 const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
 
+/** An open menu has keys of its own: letters find an item in it. */
+const inMenu = (t: EventTarget | null) => t instanceof HTMLElement && !!t.closest('[role="menu"]');
+
 export function useShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // A control that used the key (a slider's arrows, a menu's Escape) has already dealt with it.
-      if (e.defaultPrevented || isTyping(e.target)) return;
+      if (e.defaultPrevented || isTyping(e.target) || inMenu(e.target)) return;
       const mod = e.metaKey || e.ctrlKey;
       const ui = useUI.getState();
       if (ui.panel !== 'none') return;
@@ -33,7 +37,21 @@ export function useShortcuts() {
         if (id) ui.select(id);
         return;
       }
+      // By place on the keyboard as well: with Shift the key reads as a brace.
+      const bracket = e.code === 'BracketRight' || e.key === ']' ? 1 : e.code === 'BracketLeft' || e.key === '[' ? -1 : 0;
+      if (mod && bracket && sel) {
+        e.preventDefault();
+        if (bracket > 0) arrange(sel, e.shiftKey ? 'front' : 'forward');
+        else arrange(sel, e.shiftKey ? 'back' : 'backward');
+        return;
+      }
       if (mod) return;
+
+      if (e.key === 'F2' && sel) {
+        e.preventDefault();
+        startRename(sel);
+        return;
+      }
 
       if ((e.key === 'Backspace' || e.key === 'Delete') && sel) {
         e.preventDefault();

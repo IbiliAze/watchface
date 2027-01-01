@@ -23,6 +23,10 @@
   outline: none;
   background: var(--wf-field-hover);
 }
+.item[data-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
 .item svg {
   flex: none;
   color: var(--wf-dim);

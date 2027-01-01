@@ -2,7 +2,7 @@ import * as Tooltip from '@radix-ui/react-tooltip';
 import { TEMPLATES } from '@watchface/face';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, expect, it } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { openDoc } from '../../store/actions';
 import { useDesign } from '../../store/designStore';
 import { useUI } from '../../store/uiStore';
@@ -46,6 +46,44 @@ it('renames a layer on double-click, and Escape leaves the name alone', async ()
   await userEvent.keyboard('Nope{Escape}');
   expect(names()).toContain('Today');
   expect(names()).not.toContain('Nope');
+});
+
+const more = async (layer: string, item: string) => {
+  await userEvent.click(screen.getByRole('button', { name: `More for ${layer}` }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: new RegExp(`^${item}`) }));
+};
+
+it('renames a layer from its menu', async () => {
+  show();
+  await more('Date', 'Rename');
+  expect(await screen.findByRole('textbox', { name: 'Layer name' })).toHaveFocus();
+  // The menu is gone by now, and must not have taken the focus back.
+  await vi.waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+  await userEvent.keyboard('Today{Enter}');
+  expect(layers().map((l) => l.name)).toContain('Today');
+});
+
+it('moves a layer through the stack from its menu, one undo step each', async () => {
+  show();
+  const kinds = () => layers().map((l) => l.kind);
+  expect(kinds()).toEqual(['background', 'indices', 'date', 'analogHands']);
+  await more('Date', 'Bring to front');
+  expect(kinds()).toEqual(['background', 'indices', 'analogHands', 'date']);
+  await more('Date', 'Send backward');
+  expect(kinds()).toEqual(['background', 'indices', 'date', 'analogHands']);
+  await more('Date', 'Send to back');
+  expect(kinds()).toEqual(['date', 'background', 'indices', 'analogHands']);
+  await more('Date', 'Bring forward');
+  expect(kinds()).toEqual(['background', 'date', 'indices', 'analogHands']);
+  expect(useDesign.getState().past).toHaveLength(4);
+});
+
+it('does not offer a move that would change nothing', async () => {
+  show();
+  await userEvent.click(screen.getByRole('button', { name: 'More for Analog hands' }));
+  expect(await screen.findByRole('menuitem', { name: /^Bring to front/ })).toHaveAttribute('aria-disabled', 'true');
+  expect(screen.getByRole('menuitem', { name: /^Bring forward/ })).toHaveAttribute('aria-disabled', 'true');
+  expect(screen.getByRole('menuitem', { name: /^Send backward/ })).not.toHaveAttribute('aria-disabled');
 });
 
 it('adds a layer from the menu and selects it', async () => {

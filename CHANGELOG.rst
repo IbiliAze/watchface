@@ -4,6 +4,14 @@ Changelog
 What changes for someone who designs faces, newest first. A release's date is added on the day it is tagged;
 ``scripts/check-release.mjs`` stops a tag without one.
 
+0.3.0 (unreleased)
+------------------
+
+**Added**
+
+- A menu on each layer to rename it, and to bring it forward or send it back. F2 renames the selected layer, and
+  Ctrl or Command with ``]`` and ``[`` moves it; with Shift, all the way.
+
 0.2.0 (2026-12-31)
 ------------------
 

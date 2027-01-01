@@ -9,6 +9,8 @@ export type Tab = 'layers' | 'design' | 'ambient';
 interface UIState {
   selectedId: string | null;
   hoverId: string | null;
+  /** The layer whose name is being typed in the list. */
+  renamingId: string | null;
   ambient: boolean;
   exploded: boolean;
   /** Fixed preview time (ms since epoch) while scrubbing; null = live clock. */
@@ -67,6 +69,7 @@ const initialTheme = (): Theme => {
 export const useUI = create<UIState>((set) => ({
   selectedId: null,
   hoverId: null,
+  renamingId: null,
   ambient: false,
   exploded: false,
   previewTime: null,
