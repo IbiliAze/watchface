@@ -14,6 +14,8 @@ What changes for someone who designs faces, newest first. A release's date is ad
 - A switch to hide a complication's title, which centres its value.
 - A date as its number alone.
 - Circles and rectangles as an outline, empty inside.
+- Indices at the hours you choose, such as 12, 3, 6 and 9, or only 12. The other hours get shorter marks, or none.
+- Ticks with round or square ends, or anything between.
 
 **Fixed**
 

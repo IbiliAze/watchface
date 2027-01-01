@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { SOURCES } from './data';
 import { PACKAGE_ID, packageIdFrom } from './identity';
-import type { WatchFaceDoc } from './types';
+import { HOURS, type WatchFaceDoc } from './types';
 
 const color = z.string().regex(/^(#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?|accent)$/);
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/);
@@ -56,6 +56,12 @@ const layer = z
       style: z.enum(['ticks', 'dots', 'numerals', 'roman']),
       radius: z.number(),
       length: z.number(),
+      hours: z
+        .array(z.number().int().min(1).max(12))
+        .max(12)
+        .default(() => [...HOURS]),
+      otherLength: z.number().min(0).default(14),
+      roundness: z.number().min(0).max(1).default(1),
       width: z.number(),
       color,
       showMinor: z.boolean(),

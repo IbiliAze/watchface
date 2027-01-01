@@ -7,6 +7,7 @@ import { makeLiveRing } from '../../store/actions';
 import { BackgroundFields } from './BackgroundFields';
 import { DataFields } from './DataFields';
 import { HandsFields } from './HandsFields';
+import { IndicesFields } from './IndicesFields';
 import { FONT_OPTS, TypeFields } from './TypeFields';
 
 /** What only this kind of layer has. */
@@ -18,48 +19,7 @@ export function KindFields({ layer }: { layer: Layer }) {
     case 'analogHands':
       return <HandsFields layer={layer} />;
     case 'indices':
-      return (
-        <Section title="Indices">
-          <Segmented
-            label="Index style"
-            value={layer.style}
-            onChange={(v) => set('style', v)}
-            options={[
-              { id: 'ticks', label: 'Ticks' },
-              { id: 'dots', label: 'Dots' },
-              { id: 'numerals', label: '12' },
-              { id: 'roman', label: 'XII' },
-            ]}
-          />
-          <Field label="Radius">
-            <Slider label="Radius" value={layer.radius} min={60} max={225} onChange={(v) => set('radius', v)} />
-          </Field>
-          <Field label={layer.style === 'numerals' || layer.style === 'roman' ? 'Size' : 'Length'}>
-            <Slider label="Length" value={layer.length} min={4} max={80} onChange={(v) => set('length', v)} />
-          </Field>
-          {layer.style === 'ticks' && (
-            <Field label="Width">
-              <Slider label="Width" value={layer.width} min={1} max={16} onChange={(v) => set('width', v)} />
-            </Field>
-          )}
-          <Field label="Colour">
-            <ColorField label="Index" value={layer.color} onChange={(v) => set('color', v)} />
-          </Field>
-          <Field label="Minute marks">
-            <Switch label="Minute marks" checked={layer.showMinor} onChange={(v) => set('showMinor', v)} />
-          </Field>
-          {layer.showMinor && (
-            <Field label="Minor colour">
-              <ColorField label="Minor" value={layer.minorColor} onChange={(v) => set('minorColor', v)} />
-            </Field>
-          )}
-          {(layer.style === 'numerals' || layer.style === 'roman') && (
-            <Field label="Font">
-              <Select label="Font" value={layer.font} options={FONT_OPTS} onChange={(v) => set('font', v)} />
-            </Field>
-          )}
-        </Section>
-      );
+      return <IndicesFields layer={layer} />;
     case 'digitalTime':
       return (
         <Section title="Time">

@@ -89,3 +89,17 @@ it('turns a rectangle into an outline, and then offers the thickness of its line
   await userEvent.click(screen.getByRole('radio', { name: 'Arc' }));
   expect(screen.queryByRole('switch', { name: 'Outline only' })).toBeNull();
 });
+
+it('chooses the main hours from a list or one by one, and then sizes the others', async () => {
+  show('indices');
+  const sets = screen.getByRole('combobox', { name: 'Main hours' });
+  expect(screen.queryByRole('slider', { name: 'Size of the other hours' })).toBeNull();
+  await userEvent.selectOptions(sets, '12, 3, 6 and 9');
+  expect(layer()).toMatchObject({ hours: [3, 6, 9, 12] });
+  expect(screen.getByRole('slider', { name: 'Size of the other hours' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Hour 9' }));
+  expect(sets).toHaveDisplayValue('12, 3 and 6');
+  await userEvent.click(screen.getByRole('button', { name: 'Hour 1' }));
+  expect(layer()).toMatchObject({ hours: [1, 3, 6, 12] });
+  expect(sets).toHaveDisplayValue('Your own');
+});

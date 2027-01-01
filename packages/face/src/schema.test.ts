@@ -3,7 +3,7 @@ import { createDoc, createLayer, LAYER_LABELS } from './defaults';
 import { newPackageId, PACKAGE_ID, packageIdFrom } from './identity';
 import { parseDoc } from './schema';
 import { TEMPLATES } from './templates';
-import type { LayerKind } from './types';
+import { HOURS, type Layer, type LayerKind } from './types';
 
 const saved = (doc: unknown) => JSON.parse(JSON.stringify(doc));
 const v1 = () => {
@@ -42,6 +42,14 @@ describe('parseDoc', () => {
 
   it('opens a shape from before outlines, filled', () => {
     expect(parseDoc(before('shape', 'outline')).layers[0]).toMatchObject({ outline: false });
+  });
+
+  it('opens indices from before hours could be chosen, with all twelve and round ends', () => {
+    const [layer] = parseDoc(before('indices', 'hours', 'otherLength', 'roundness')).layers;
+    expect(layer).toMatchObject({ hours: HOURS, roundness: 1 });
+  });
+  it('refuses an hour that is not on the dial', () => {
+    expect(() => parseDoc(createDoc('T', [{ ...createLayer('indices'), hours: [13] } as Layer]))).toThrow();
   });
 
   it.each([[null], ['a face'], [{}], [{ ...createDoc(), version: 99 }], [{ ...createDoc(), packageId: 'com.bank.app' }]])(

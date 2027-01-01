@@ -196,6 +196,28 @@
   font-weight: 500;
 }
 
+/* Any number of these can be on, unlike a segmented control's one. */
+.toggles {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+.toggles button {
+  height: 26px;
+  border-radius: var(--wf-radius-inner);
+  background: var(--wf-field);
+  color: var(--wf-dim);
+}
+.toggles button:hover {
+  background: var(--wf-field-hover);
+  color: var(--wf-text);
+}
+.toggles button[aria-pressed='true'] {
+  background: var(--wf-selected);
+  color: var(--wf-accent);
+  font-weight: 500;
+}
+
 .switch {
   position: relative;
   width: 32px;
@@ -353,7 +375,8 @@
   .textInput,
   .colorButton,
   .select select,
-  .segmented button {
+  .segmented button,
+  .toggles button {
     height: 38px;
   }
   .select svg {

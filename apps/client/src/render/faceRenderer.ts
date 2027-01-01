@@ -263,54 +263,59 @@ function drawIndices(ctx: Ctx, l: IndicesLayer, env: DrawEnv) {
   const major = resolveColor(l.color, env);
   const minor = resolveColor(l.minorColor, env);
   const r = l.radius;
-  ctx.lineCap = 'round';
+  const isMain = (hour: number) => l.hours.includes(hour || 12);
 
   if (l.style === 'numerals' || l.style === 'roman') {
     if (l.showMinor) {
-      ctx.strokeStyle = minor;
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 60; i++) radialLine(ctx, i * 6, r + l.length * 0.55, r + l.length * 0.55 - 8);
+      ctx.fillStyle = minor;
+      for (let i = 0; i < 60; i++) tick(ctx, i * 6, r + l.length * 0.55, r + l.length * 0.55 - 8, 2, l.roundness);
     }
     ctx.fillStyle = major;
     ctx.font = cssFont(l.font, l.length, 600);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    const middle = r - l.length * 0.1;
     for (let i = 0; i < 12; i++) {
-      const label = l.style === 'roman' ? ROMAN[i] : String(i === 0 ? 12 : i);
-      const a = (i * 30 * Math.PI) / 180;
-      ctx.fillText(label, Math.sin(a) * (r - l.length * 0.1), -Math.cos(a) * (r - l.length * 0.1) + l.length * 0.04);
+      if (isMain(i)) {
+        const label = l.style === 'roman' ? ROMAN[i] : String(i === 0 ? 12 : i);
+        const a = (i * 30 * Math.PI) / 180;
+        ctx.fillText(label, Math.sin(a) * middle, -Math.cos(a) * middle + l.length * 0.04);
+      } else if (l.otherLength > 0) {
+        tick(ctx, i * 30, middle + l.otherLength / 2, middle - l.otherLength / 2, l.width, l.roundness);
+      }
     }
     return;
   }
 
   for (let i = 0; i < 60; i++) {
-    const isMajor = i % 5 === 0;
+    const length = i % 5 ? 0 : isMain(i / 5) ? l.length : l.otherLength;
+    // An hour without a mark of its own is a minute like any other.
+    const isMajor = length > 0;
     if (!isMajor && !l.showMinor) continue;
-    const ang = i * 6;
+    ctx.fillStyle = isMajor ? major : minor;
     if (l.style === 'dots') {
-      const size = isMajor ? l.length : Math.max(2, l.length * 0.35);
-      const a = (ang * Math.PI) / 180;
+      const size = isMajor ? length : Math.max(2, l.length * 0.35);
+      const a = (i * 6 * Math.PI) / 180;
       ctx.beginPath();
       ctx.arc(Math.sin(a) * (r - size / 2), -Math.cos(a) * (r - size / 2), size / 2, 0, Math.PI * 2);
-      ctx.fillStyle = isMajor ? major : minor;
       ctx.fill();
     } else {
-      ctx.strokeStyle = isMajor ? major : minor;
-      ctx.lineWidth = isMajor ? l.width : Math.max(1.5, l.width * 0.4);
-      const len = isMajor ? l.length : l.length * 0.4;
-      radialLine(ctx, ang, r - ctx.lineWidth / 2, r - len);
+      const width = isMajor ? l.width : Math.max(1.5, l.width * 0.4);
+      tick(ctx, i * 6, r - width / 2, r - (isMajor ? length : l.length * 0.4), width, l.roundness);
     }
   }
 }
 
-function radialLine(ctx: Ctx, angDeg: number, r0: number, r1: number) {
-  const a = (angDeg * Math.PI) / 180;
-  const sx = Math.sin(a);
-  const cy = -Math.cos(a);
+/** A mark along a radius, from `r0` to `r1`, with half its width added at each end, for the rounding. */
+function tick(ctx: Ctx, angDeg: number, r0: number, r1: number, width: number, roundness: number) {
+  const outer = Math.max(r0, r1) + width / 2;
+  const inner = Math.min(r0, r1) - width / 2;
+  ctx.save();
+  ctx.rotate((angDeg * Math.PI) / 180);
   ctx.beginPath();
-  ctx.moveTo(sx * r0, cy * r0);
-  ctx.lineTo(sx * r1, cy * r1);
-  ctx.stroke();
+  roundRect(ctx, -width / 2, -outer, width, outer - inner, (width / 2) * roundness);
+  ctx.fill();
+  ctx.restore();
 }
 
 /* ------------------------------------- text ------------------------------------- */

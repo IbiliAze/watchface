@@ -78,11 +78,20 @@ export interface AnalogHandsLayer extends BaseLayer {
 
 export type IndexStyle = 'ticks' | 'dots' | 'numerals' | 'roman';
 
+/** Every hour on the dial, in the order they are kept. */
+export const HOURS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
 export interface IndicesLayer extends BaseLayer {
   kind: 'indices';
   style: IndexStyle;
   radius: number; // outer radius
   length: number; // major tick length / numeral size
+  /** The hours that get the full tick, dot or number. */
+  hours: number[];
+  /** The length of the marks at the other hours: a shorter tick, a smaller dot, or a tick in a number's place. 0 for none. */
+  otherLength: number;
+  /** The ends of ticks: 0 is square, 1 is round. */
+  roundness: number;
   width: number;
   color: Color;
   showMinor: boolean;

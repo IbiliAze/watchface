@@ -1,5 +1,5 @@
 import { newPackageId, uid } from './identity';
-import { CENTER, type Layer, type LayerKind, type WatchFaceDoc, ACCENT } from './types';
+import { CENTER, HOURS, type Layer, type LayerKind, type WatchFaceDoc, ACCENT } from './types';
 
 const base = (name: string, over: Partial<Layer> = {}) => ({
   id: uid(),
@@ -61,6 +61,9 @@ export function createLayer(kind: LayerKind): Layer {
         style: 'ticks',
         radius: 214,
         length: 26,
+        hours: [...HOURS],
+        otherLength: 14,
+        roundness: 1,
         width: 6,
         color: '#e9e9ef',
         showMinor: true,
