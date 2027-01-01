@@ -1,6 +1,6 @@
 # 0006: Live data ships only when the format documents it
 
-- Status: accepted
+- Status: replaced by [0007](0007-a-face-is-exported-in-the-lowest-version-it-needs.md)
 - Date: 2026-12-31
 
 ## Why this came up

@@ -21,6 +21,9 @@ export const COMPLICATION_RING_RATIO = 0.08;
 
 export const CAPTION_ALPHA = 0.7;
 
+/** The size of the words that stand in for a missing picture, as a share of its width. */
+export const NO_DATA_RATIO = 0.4;
+
 /** Where a live ring's value and caption sit, measured from its centre. The same proportions as a complication's. */
 export function ringText({ width, caption }: { width: number; caption: string }) {
   const value = { size: width * 0.24, dy: caption ? width * 0.08 : 0 };

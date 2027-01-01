@@ -14,7 +14,7 @@ import {
   type Layer,
   type LayerKind,
 } from '@watchface/face';
-import { argb, buildWatchFace, handBox, weightName } from './serialize';
+import { argb, buildWatchFace, handBox, weatherExpression, weightName } from './serialize';
 import { projectFiles, versionCodeAt } from './project';
 
 /** Deterministic stand-in for canvas text measurement. */
@@ -134,9 +134,21 @@ describe('WFF serializer', () => {
 
   it('exports each live value in every view it has', () => {
     const views = (Object.keys(SOURCES) as DataSource[]).flatMap((source) => SOURCES[source].views.map((view) => ({ source, view })));
-    const layers = views.map((v) => ({ ...createLayer('data'), ...v }) as Layer);
-    const b = buildWatchFace(createDoc('Data', layers), measure);
+    const face = (shown: typeof views) =>
+      buildWatchFace(
+        createDoc(
+          'Data',
+          shown.map((v) => ({ ...createLayer('data'), ...v }) as Layer),
+        ),
+        measure,
+      );
+    // Apart, so that the schema check holds the older ones to version 1.
+    const b = face(views.filter((v) => !SOURCES[v.source].version));
     dump('live-data', b.xml);
+    expect(b.version).toBe(1);
+    const newer = face(views.filter((v) => SOURCES[v.source].version));
+    dump('live-data-2', newer.xml);
+    expect(newer.version).toBe(2);
     for (const value of [
       'STEP_COUNT',
       'STEP_GOAL',
@@ -171,6 +183,59 @@ describe('WFF serializer', () => {
     expect(b.xml).toMatch(/<Compare expression="phase_4"><PartImage[^>]*><Image resource="layer_0_moon_4"\/>/);
     const tinted = buildWatchFace(createDoc('M', [{ ...moon, color: 'accent' } as Layer]), measure);
     expect(tinted.jobs.find((j) => j.type === 'moon')).toMatchObject({ accentMode: 'only' });
+  });
+
+  describe('weather and heart rate, in version 2', () => {
+    const face = (...layers: object[]) =>
+      buildWatchFace(
+        createDoc(
+          'W',
+          layers.map((l) => ({ ...createLayer('data'), ...l }) as Layer),
+        ),
+        measure,
+      );
+
+    it('writes version 2 only for a face that shows them', () => {
+      expect(face({}).version).toBe(1);
+      expect(face({}).xml).toContain('Watch Face Format v1 ');
+      const b = face({ source: 'temperature', view: 'text' });
+      expect(b.version).toBe(2);
+      expect(b.xml).toContain('Watch Face Format v2 ');
+      expect(face({ source: 'temperature', view: 'text', visible: false }).version).toBe(1);
+    });
+    it('asks whether there is weather before it reads any, and has something to show without', () => {
+      const b = face({ source: 'temperature', view: 'text' }, { source: 'weather', view: 'text' }, { source: 'weather', view: 'picture' });
+      dump('weather', b.xml);
+      expect(b.xml.match(/>\[WEATHER\.IS_AVAILABLE\]<\/Expression>/g)).toHaveLength(3);
+      expect(b.xml).toContain('<Template>%s°<Parameter expression="[WEATHER.TEMPERATURE]"/></Template>');
+      expect(b.xml).toContain('<Template>%s<Parameter expression="[WEATHER.CONDITION_NAME]"/></Template>');
+      // Once for each text, and for the picture both without weather and with weather it does not know.
+      expect(b.xml.match(/>--<\/Font>/g)).toHaveLength(4);
+    });
+    it('has one picture for each kind of weather, in names Android accepts', () => {
+      const b = face({ source: 'weather', view: 'picture', color: 'accent' });
+      const pictures = b.jobs.filter((j) => j.type === 'weather');
+      expect(pictures).toHaveLength(15);
+      for (const j of pictures) {
+        expect(j).toMatchObject({ accentMode: 'only', width: 96 });
+        expect(j.name).toMatch(/^[a-z0-9_]+$/);
+        expect(b.xml).toContain(`<Image resource="${j.name}"/>`);
+      }
+      const plain = face({ source: 'weather', view: 'picture', color: '#ffffff' });
+      expect(plain.jobs.find((j) => j.type === 'weather')).toMatchObject({ accentMode: 'normal' });
+      expect(plain.xml).not.toContain('tintColor');
+    });
+    it('tells day from night where the picture differs', () => {
+      expect(weatherExpression('sun')).toBe('[WEATHER.IS_DAY] && ([WEATHER.CONDITION] == 1 || [WEATHER.CONDITION] == 8)');
+      expect(weatherExpression('moonCloud')).toBe('![WEATHER.IS_DAY] && ([WEATHER.CONDITION] == 14)');
+      expect(weatherExpression('fog')).toBe('([WEATHER.CONDITION] == 3 || [WEATHER.CONDITION] == 13)');
+    });
+    it('leaves the heart rate to the watch, as a complication', () => {
+      const b = buildWatchFace(createDoc('H', [{ ...createLayer('complication'), provider: 'heartRate' } as Layer]), measure);
+      dump('heart-rate', b.xml);
+      expect(b.version).toBe(2);
+      expect(b.xml).toContain('defaultSystemProvider="HEART_RATE" defaultSystemProviderType="SHORT_TEXT"');
+    });
   });
 
   it('escapes user text', () => {
@@ -297,6 +362,7 @@ describe('WFF serializer', () => {
       name: 'Meridian',
       packageId: 'cloud.watchface.f0123456789',
       versionCode: 42,
+      formatVersion: 1,
       strings: { app_name: 'Meridian & Co' },
       editable: true,
     });
@@ -306,7 +372,20 @@ describe('WFF serializer', () => {
     expect(files['watchface/src/main/AndroidManifest.xml']).toContain('android:value="1"');
     expect(files['watchface/src/main/res/values/strings.xml']).toContain('Meridian &amp; Co');
     expect(files['watchface/src/main/res/xml/watch_face_info.xml']).toContain('<Editable value="true" />');
-    const fixed = projectFiles({ name: 'A', packageId: 'cloud.watchface.f0123456789', versionCode: 1, strings: {}, editable: false });
+    expect(files['watchface/build.gradle.kts']).toContain('minSdk = 33');
+    expect(files['README.md']).toContain('Wear OS 4 or newer');
+    const fixed = projectFiles({
+      name: 'A',
+      packageId: 'cloud.watchface.f0123456789',
+      versionCode: 1,
+      formatVersion: 2,
+      strings: {},
+      editable: false,
+    });
+    expect(fixed['watchface/src/main/AndroidManifest.xml']).toContain('android:value="2"');
+    expect(fixed['watchface/build.gradle.kts']).toContain('minSdk = 34');
+    expect(fixed['README.md']).toContain('Wear OS 5 or newer');
+    expect(fixed['README.md']).toContain('wff-validator.jar 2 ');
     expect(fixed['watchface/src/main/res/xml/watch_face_info.xml']).toContain('<Editable value="false" />');
   });
 });

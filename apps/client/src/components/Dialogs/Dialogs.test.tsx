@@ -1,6 +1,6 @@
 import * as Tooltip from '@radix-ui/react-tooltip';
-import { createDoc } from '@watchface/face';
-import { render, screen, waitFor } from '@testing-library/react';
+import { createDoc, createLayer, formatVersion, type Layer } from '@watchface/face';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { clear } from 'idb-keyval';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -10,7 +10,13 @@ import { useUI, type Panel } from '../../store/uiStore';
 import { Dialogs } from './Dialogs';
 
 vi.mock('../../export/exportZip', () => ({
-  planExport: () => ({ jobs: [], fonts: ['inter'], warnings: ['“Steps” skipped'], complicationCount: 1 }),
+  planExport: (doc: Parameters<typeof formatVersion>[0]) => ({
+    version: formatVersion(doc),
+    jobs: [],
+    fonts: ['inter'],
+    warnings: ['“Steps” skipped'],
+    complicationCount: 1,
+  }),
   exportWatchFace: vi.fn().mockRejectedValueOnce(new Error('disk full')).mockResolvedValue({ filename: 'pulse-wff.zip' }),
 }));
 
@@ -54,6 +60,16 @@ it('says what an export holds, what went wrong, and when it is done', async () =
   expect(await screen.findByText(/disk full/)).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Download project' }));
   expect(await screen.findByText(/Downloaded pulse-wff.zip/)).toBeInTheDocument();
+});
+
+it('says which layers leave out older watches, until they are hidden', () => {
+  const weather = { ...createLayer('data'), source: 'weather', view: 'picture', name: 'Sky' } as Layer;
+  useDesign.getState().load(createDoc('Out', [createLayer('text'), weather]));
+  show('export');
+  expect(screen.getByText(/Needs Wear OS 5 or newer, because of “Sky”/)).toBeInTheDocument();
+  act(() => useDesign.getState().updateLayer(weather.id, (l) => void (l.visible = false)));
+  expect(screen.queryByText(/Needs Wear OS 5/)).toBeNull();
+  expect(screen.getByText(/for Wear OS 4 and newer/)).toBeInTheDocument();
 });
 
 it('will not export a face with nothing on it', () => {

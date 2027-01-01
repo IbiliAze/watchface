@@ -57,3 +57,19 @@ it('aligns a layer to the face', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Align top' }));
   expect(layer()).toMatchObject({ x: 225, y: 52 });
 });
+
+it('says that weather and heart rate need a newer watch, and nothing of the kind for the rest', async () => {
+  show(createLayer('data'));
+  const needs = /Wear OS 5 or newer/;
+  expect(screen.queryByText(needs)).toBeNull();
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Live value' }), 'weather');
+  expect(screen.getByText(needs)).toBeInTheDocument();
+  expect(layer()).toMatchObject({ view: 'picture' });
+});
+
+it('offers heart rate as a complication, and says what it needs', async () => {
+  show(createLayer('complication'));
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Data source' }), 'Heart rate');
+  expect(layer()).toMatchObject({ provider: 'heartRate' });
+  expect(screen.getByText(/Wear OS 5 or newer/)).toBeInTheDocument();
+});

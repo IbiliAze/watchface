@@ -93,7 +93,7 @@ const layer = z
     z.object({
       ...base,
       kind: z.literal('complication'),
-      provider: z.enum(['steps', 'battery', 'date', 'nextEvent', 'sunrise']),
+      provider: z.enum(['steps', 'battery', 'date', 'nextEvent', 'sunrise', 'heartRate']),
       size: z.number(),
       style: z.enum(['ring', 'plain']),
       showTitle: z.boolean().default(true),
@@ -128,7 +128,7 @@ const layer = z
     z.object({
       ...base,
       kind: z.literal('data'),
-      source: z.enum(['steps', 'stepGoal', 'battery', 'notifications', 'moon', 'ampm']),
+      source: z.enum(['steps', 'stepGoal', 'battery', 'notifications', 'moon', 'ampm', 'temperature', 'weather']),
       view: z.enum(['text', 'ring', 'bar', 'picture']),
       color,
       trackColor: hex,

@@ -2,7 +2,7 @@
 
 # Watchface
 
-Design a watch face on a live 3D watch in your browser, then export it for Galaxy Watch and other watches with Wear OS 4 or newer.
+Design a watch face on a live 3D watch in your browser, then export it for Galaxy Watch and other watches with Wear OS 4 or newer. Weather and heart rate need Wear OS 5.
 
 **Open it at [watchface.cloud](https://watchface.cloud).** There is nothing to install and no account. Your faces stay in your browser and are never uploaded.
 
@@ -11,10 +11,10 @@ Design a watch face on a live 3D watch in your browser, then export it for Galax
 ## What it does
 
 - **Edit on the watch.** Drag, resize, turn and snap layers on the face itself, and see it at any time of day.
-- **Live data.** Steps, battery, notifications and the moon's phase, as text, rings, bars or pictures.
+- **Live data.** Steps, battery, notifications, the weather and the moon's phase, as text, rings, bars or pictures.
 - **Always-On.** A second look for the dimmed screen, with an estimate of how much of it is lit.
 - **The wearer's colour.** Anything set to Accent follows the colour picked on the watch.
-- **Only what works.** The editor offers only what [Watch Face Format](https://developer.android.com/training/wearables/wff) version 1 can show, so what you design can be exported.
+- **Only what works.** The editor offers only what [Watch Face Format](https://developer.android.com/training/wearables/wff) can show, so what you design can be exported. It says so when something needs a newer watch.
 
 ## From the editor to a watch
 
@@ -30,7 +30,7 @@ The README inside the download explains how to connect a watch.
 
 ## How far it is proven
 
-Every template and kind of layer is checked against Google's version 1 schema, and exported projects have been built into APKs. No export has been recorded on a real watch yet. If you try one, [tell us what you saw](https://github.com/IbiliAze/watchface/issues/new/choose), good or bad.
+Every template and kind of layer is checked against Google's schema, and exported projects have been built into APKs. No export has been recorded on a real watch yet. If you try one, [tell us what you saw](https://github.com/IbiliAze/watchface/issues/new/choose), good or bad.
 
 ## Run it yourself
 

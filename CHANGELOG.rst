@@ -19,6 +19,9 @@ What changes for someone who designs faces, newest first. A release's date is ad
 - Five more hands: leaf, pencil, arrow, pomme and skeleton. Hands with corners can have them sharper or rounder.
 - A colour of its own for the tail of a hand.
 - A second hand that ticks finely, five times a second, beside one that ticks or moves smoothly.
+- Weather, as a picture or in words, and the temperature, as live data. Heart rate, as a complication. A face that
+  shows any of these needs a watch with Wear OS 5 or newer, and the editor says so. Every other face still works from
+  Wear OS 4.
 
 **Changed**
 

@@ -1,6 +1,7 @@
 /** Android project scaffolding around a WFF watchface.xml (resource-only APK, no code). */
 import pkg from '../package.json' with { type: 'json' };
-import { escapeXml, WFF_VERSION } from './serialize';
+import { NEEDS } from '@watchface/face';
+import { escapeXml } from './serialize';
 
 export const AGP_VERSION = '8.10.1';
 
@@ -14,12 +15,15 @@ export interface ProjectOptions {
   name: string;
   packageId: string;
   versionCode: number;
+  /** Of Watch Face Format: `version` of the build. */
+  formatVersion: 1 | 2;
   strings: Record<string, string>;
   editable: boolean;
 }
 
 export function projectFiles(opts: ProjectOptions) {
   const appId = opts.packageId;
+  const needs = NEEDS[opts.formatVersion];
   const files: Record<string, string> = {};
 
   files['settings.gradle.kts'] = `pluginManagement {
@@ -60,7 +64,7 @@ android {
 
     defaultConfig {
         applicationId = "${appId}"
-        minSdk = 33
+        minSdk = ${needs.sdk}
         targetSdk = 34
         versionCode = ${opts.versionCode}
         versionName = "1.0.0"
@@ -88,7 +92,7 @@ android {
 
         <property
             android:name="com.google.wear.watchface.format.version"
-            android:value="${WFF_VERSION}" />
+            android:value="${opts.formatVersion}" />
         <property
             android:name="com.google.wear.watchface.format.publisher"
             android:value="watchface-${pkg.version}" />
@@ -116,8 +120,8 @@ ${Object.entries(opts.strings)
 
   files['README.md'] = `# ${opts.name}
 
-A Watch Face Format (v${WFF_VERSION}) watch face exported from [Watchface](https://watchface.cloud).
-It works on Wear OS 4+ watches, including Samsung Galaxy Watch4 and newer.
+A Watch Face Format (v${opts.formatVersion}) watch face exported from [Watchface](https://watchface.cloud).
+It is for watches with Wear OS ${needs.wearOs} or newer${opts.formatVersion === 1 ? ', including Samsung Galaxy Watch4 and newer' : '. Weather and heart rate need that version'}.
 
 ## Build
 
@@ -151,7 +155,7 @@ Google's validator lives at https://github.com/google/watchface
 (\`third_party/wff\`):
 
 \`\`\`sh
-java -jar wff-validator.jar ${WFF_VERSION} watchface/src/main/res/raw/watchface.xml
+java -jar wff-validator.jar ${opts.formatVersion} watchface/src/main/res/raw/watchface.xml
 \`\`\`
 
 ## Licences

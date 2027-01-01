@@ -24,7 +24,7 @@ There is no server. Everything runs in the browser, and the site is a folder of 
 
 `WatchFaceDoc` in [packages/face/src/types.ts](packages/face/src/types.ts) is the only description of a face. A face is a 450 by 450 square with a list of layers, bottom first.
 
-**Only offer what exports.** The document can describe only what Watch Face Format version 1 can show. A feature that cannot be exported has no field here, and so no control in the editor.
+**Only offer what exports.** The document can describe only what Watch Face Format can show. A feature that cannot be exported has no field here, and so no control in the editor. Weather and heart rate need version 2 of the format; a face without them is exported in version 1, which more watches have ([0007](docs/adrs/0007-a-face-is-exported-in-the-lowest-version-it-needs.md)).
 
 A colour is a hex value or the word `accent`, which follows the colour the wearer picks.
 
@@ -58,13 +58,13 @@ They have no DOM and no React, and a test holds them to it.
 
 ### What the watch draws, and what is a picture
 
-Text, times, dates, complications, rings, bars and plain shapes are written as XML, and the watch draws them. Hands, indices, images and the moon become PNG files. `serialize.ts` cannot draw, so it returns a `RasterJob` for each picture, and `exportZip.ts` draws them.
+Text, times, dates, complications, rings, bars and plain shapes are written as XML, and the watch draws them. Hands, indices, images, the moon and the weather become PNG files. `serialize.ts` cannot draw, so it returns a `RasterJob` for each picture, and `exportZip.ts` draws them.
 
-A layer that mixes accent and other colours becomes two pictures: one without the accent parts, and one with only those, in white, which the watch tints.
+A layer that mixes accent and other colours, or a hand whose tail does, becomes two pictures: one without the accent parts, and one with only those, in white, which the watch tints.
 
 ### Sample data
 
-The watch has the real steps and battery. The editor uses `uiStore.sample`, which is passed to the renderer and never saved in the face.
+The watch has the real steps, battery and weather. The editor uses `uiStore.sample`, which is passed to the renderer and never saved in the face.
 
 ## Where things are kept
 
@@ -76,4 +76,4 @@ The Feedback menu opens GitHub's forms. `utils/links.ts` builds the addresses, a
 
 ## Checks and releases
 
-`pnpm check` runs types, format, tests with coverage, and the build. `pnpm validate-wff` checks the exporter's XML against Google's schema. GitHub runs both on pull requests. A `v*` tag on GitLab runs both, then publishes ([0005](docs/adrs/0005-github-for-people-gitlab-for-releases.md)).
+`pnpm check` runs types, format, tests with coverage, and the build. `pnpm validate-wff` checks the exporter's XML against Google's schema for the version it is in. GitHub runs both on pull requests. A `v*` tag on GitLab runs both, then publishes ([0005](docs/adrs/0005-github-for-people-gitlab-for-releases.md)).

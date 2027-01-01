@@ -3,6 +3,8 @@ import {
   CANVAS,
   CAPTION_ALPHA,
   COMPLICATION_RING_RATIO,
+  NO_DATA,
+  NO_DATA_RATIO,
   DEFAULT_SAMPLE,
   RADIAL_RADIUS,
   arrowHead,
@@ -25,6 +27,7 @@ import {
   ringText,
   secondRate,
   strokeBox,
+  weatherIcon,
   type AccentMode,
   type AnalogHandsLayer,
   type BackgroundLayer,
@@ -37,6 +40,7 @@ import {
   type Sample,
   type ShapeLayer,
   type WatchFaceDoc,
+  type WeatherIcon,
 } from '@watchface/face';
 import { getImage } from './assets';
 
@@ -514,6 +518,12 @@ function drawData(ctx: Ctx, l: DataLayer, env: DrawEnv) {
       break;
     }
     case 'picture':
+      if (l.source === 'weather') {
+        const icon = weatherIcon(env.sample.weather, env.date);
+        if (icon) drawWeather(ctx, icon, l.width, color);
+        else drawText(ctx, NO_DATA, l.font, l.width * NO_DATA_RATIO, l.weight, color);
+        break;
+      }
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.fillStyle = track;
@@ -538,6 +548,138 @@ export function drawMoonLight(ctx: Ctx, phase: number, r: number, color: string)
   }
   ctx.fillStyle = color;
   ctx.fill();
+  ctx.restore();
+}
+
+/** An outline of a cloud in a box from -1 to 1. */
+function cloudPath(ctx: Ctx) {
+  ctx.beginPath();
+  ctx.arc(-0.46, 0.2, 0.32, Math.PI * 0.5, Math.PI * 1.42);
+  ctx.arc(-0.02, -0.08, 0.42, Math.PI * 1.08, Math.PI * 1.86);
+  ctx.arc(0.5, 0.22, 0.3, Math.PI * 1.45, Math.PI * 0.5);
+  ctx.closePath();
+}
+
+/** A picture of the weather, `size` wide and centred on 0,0. All of it is in one colour, so the watch can tint it. */
+export function drawWeather(ctx: Ctx, icon: WeatherIcon, size: number, color: string) {
+  const line = (...points: [number, number][]) => {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.stroke();
+  };
+  const dot = (x: number, y: number, r = 0.08) => {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  const sun = (x: number, y: number, r: number, rays = [0, 1, 2, 3, 4, 5, 6, 7]) => {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    for (const i of rays) {
+      const [c, s] = [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)];
+      line([x + c * r * 1.55, y + s * r * 1.55], [x + c * r * 1.95, y + s * r * 1.95]);
+    }
+  };
+  const moon = (x: number, y: number, r: number) => {
+    ctx.beginPath();
+    ctx.arc(x, y, r, Math.PI * 0.06, Math.PI * 1.44);
+    ctx.arc(x + r * 0.5, y - r * 0.42, r * 0.78, Math.PI * 1.16, Math.PI * 0.34, true);
+    ctx.closePath();
+    ctx.stroke();
+  };
+  /** A cloud, and behind it whatever `back` draws, hidden where the cloud is. */
+  const cloud = (y: number, scale: number, back?: () => void) => {
+    const place = () => {
+      ctx.translate(0, y);
+      ctx.scale(scale, scale);
+    };
+    if (back) {
+      ctx.save();
+      ctx.save();
+      place();
+      ctx.scale(1.2, 1.25);
+      cloudPath(ctx);
+      ctx.restore();
+      ctx.rect(-2, -2, 4, 4);
+      ctx.clip('evenodd');
+      back();
+      ctx.restore();
+    }
+    ctx.save();
+    place();
+    cloudPath(ctx);
+    ctx.restore();
+    ctx.stroke();
+  };
+  /** One, two or three things falling from the cloud, spread about its middle. */
+  const falling = (n: number, draw: (x: number, i: number) => void) => {
+    cloud(-0.22, 0.92);
+    for (let i = 0; i < n; i++) draw((i - (n - 1) / 2) * 0.42, i);
+  };
+  const drop = (x: number) => line([x + 0.06, 0.42], [x - 0.08, 0.76]);
+
+  ctx.save();
+  ctx.scale(size / 2, size / 2);
+  ctx.lineWidth = 0.11;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.strokeStyle = ctx.fillStyle = color;
+  switch (icon) {
+    case 'sun':
+      sun(0, 0, 0.42);
+      break;
+    case 'moon':
+      moon(-0.04, 0.04, 0.72);
+      break;
+    case 'sunCloud':
+      cloud(0.2, 0.88, () => sun(0.34, -0.3, 0.3, [0, 1, 5, 6, 7]));
+      break;
+    case 'moonCloud':
+      cloud(0.2, 0.88, () => moon(0.4, -0.38, 0.42));
+      break;
+    case 'cloud':
+      cloud(0, 1);
+      break;
+    case 'fog':
+      line([-0.55, -0.42], [0.55, -0.42]);
+      line([-0.8, -0.14], [0.5, -0.14]);
+      line([-0.5, 0.14], [0.8, 0.14]);
+      line([-0.55, 0.42], [0.45, 0.42]);
+      break;
+    case 'rain1':
+    case 'rain2':
+    case 'rain3':
+      falling(Number(icon.at(-1)), drop);
+      break;
+    case 'snow1':
+    case 'snow2':
+    case 'snow3':
+      falling(Number(icon.at(-1)), (x, i) => dot(x, i % 2 ? 0.72 : 0.52, 0.1));
+      break;
+    case 'sleet':
+      falling(2, (x, i) => (i ? dot(x, 0.6, 0.1) : drop(x)));
+      break;
+    case 'thunder':
+      falling(1, () => line([0.1, 0.44], [-0.1, 0.65], [0.1, 0.65], [-0.06, 0.88]));
+      break;
+    case 'wind':
+      for (const [y, to, r] of [
+        [-0.2, -0.06, 0.2],
+        [0.08, 0.5, 0.24],
+      ] as const) {
+        ctx.beginPath();
+        ctx.moveTo(-0.8, y);
+        ctx.lineTo(to, y);
+        ctx.arc(to, y - r, r, Math.PI * 0.5, -Math.PI * 0.7, true);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(-0.55, 0.34);
+      ctx.lineTo(0.14, 0.34);
+      ctx.arc(0.14, 0.54, 0.2, -Math.PI * 0.5, Math.PI * 0.8);
+      ctx.stroke();
+      break;
+  }
   ctx.restore();
 }
 

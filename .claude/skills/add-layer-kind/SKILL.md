@@ -7,7 +7,7 @@ description: Add a new kind of layer, a new live data source, or a new option on
 
 ## First: can it be exported?
 
-Find it in version 1 of the format, in [Google's documentation](https://developer.android.com/training/wearables/wff) and in the schema that `pnpm validate-wff` fetches. If it needs version 2 or a permission, stop and say so: [0006](../../../docs/adrs/0006-live-data-ships-only-when-the-format-documents-it.md).
+Find it in version 1 of the format, in [Google's documentation](https://developer.android.com/training/wearables/wff) and in the schema that `pnpm validate-wff` fetches. If it is only in version 2, it can be added and marked as such: give a source `version: 2` in `SOURCES`, or add it to `layerVersion`, both in `packages/face/src/data.ts`. If it needs version 3 or newer, or a permission, stop and say so: [0007](../../../docs/adrs/0007-a-face-is-exported-in-the-lowest-version-it-needs.md).
 
 ## A new live data source
 

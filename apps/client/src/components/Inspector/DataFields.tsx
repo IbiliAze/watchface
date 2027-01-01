@@ -1,15 +1,16 @@
-import { FONTS, SOURCES, type DataLayer, type DataSource, type DataView } from '@watchface/face';
+import { FONTS, NO_DATA, SOURCES, type DataLayer, type DataSource, type DataView } from '@watchface/face';
 import { useSetter } from '../../hooks/useSetter';
 import { useDesign } from '../../store/designStore';
 import { ColorField } from '../common/ColorField';
 import { Field, Segmented, Select, Slider, Switch, TextInput } from '../common/controls';
 import { Note, Section } from '../common/Panel';
 import { TypeFields } from './TypeFields';
+import { VersionNote } from './VersionNote';
 
 const SOURCE_OPTS = (Object.keys(SOURCES) as DataSource[]).map((id) => ({ id, label: SOURCES[id].label }));
 const viewLabel = (view: DataView, source: DataSource) =>
   view === 'text'
-    ? source === 'moon'
+    ? source === 'moon' || source === 'weather'
       ? 'Name'
       : SOURCES[source].views.length > 1
         ? 'Number'
@@ -54,12 +55,14 @@ export function DataFields({ layer }: { layer: DataLayer }) {
         <TypeFields layer={layer} />
       ) : (
         <>
-          <Field label={view === 'picture' ? 'Lit side' : 'Filled'}>
+          <Field label={source === 'weather' ? 'Colour' : view === 'picture' ? 'Lit side' : 'Filled'}>
             <ColorField label="Filled" value={layer.color} onChange={(v) => set('color', v)} />
           </Field>
-          <Field label={view === 'picture' ? 'Dark side' : 'Track'}>
-            <ColorField label="Track" value={layer.trackColor} allowAccent={false} onChange={(v) => set('trackColor', v)} />
-          </Field>
+          {source !== 'weather' && (
+            <Field label={view === 'picture' ? 'Dark side' : 'Track'}>
+              <ColorField label="Track" value={layer.trackColor} allowAccent={false} onChange={(v) => set('trackColor', v)} />
+            </Field>
+          )}
         </>
       )}
       {view === 'ring' && (
@@ -93,8 +96,11 @@ export function DataFields({ layer }: { layer: DataLayer }) {
       <Note>
         {source === 'moon'
           ? 'South of the equator the moon is lit from the other side. Turn the layer 180° for that.'
-          : 'The watch keeps this up to date by itself.'}
+          : source === 'temperature' || source === 'weather'
+            ? `The watch keeps this up to date, and uses the wearer’s own language and unit. It shows ${NO_DATA} while it has no weather.`
+            : 'The watch keeps this up to date by itself.'}
       </Note>
+      <VersionNote layer={layer} />
     </Section>
   );
 }

@@ -4,7 +4,7 @@ For anyone writing code here, person or assistant.
 
 ## What this is
 
-Watchface: a browser editor for watch faces, which exports Watch Face Format version 1 projects for Wear OS. It has no server. [ARCHITECTURE.md](ARCHITECTURE.md) explains how it fits together.
+Watchface: a browser editor for watch faces, which exports Watch Face Format projects for Wear OS. It has no server. [ARCHITECTURE.md](ARCHITECTURE.md) explains how it fits together.
 
 ## Layout
 
@@ -28,7 +28,7 @@ pnpm --filter @watchface/client exec vitest run src/store   # part of the tests
 
 ## Rules
 
-1. **Only offer what exports.** Add nothing to the document that version 1 of the format cannot show. Check Google's documentation and schema, not memory.
+1. **Only offer what exports.** Add nothing to the document that the format cannot show. A face is exported in version 1, or in version 2 when a layer needs it: mark such a layer in `packages/face/src/data.ts` ([0007](docs/adrs/0007-a-face-is-exported-in-the-lowest-version-it-needs.md)). Check Google's documentation and schema, not memory.
 2. **The preview and the watch must agree.** A change to how something is drawn changes both `faceRenderer.ts` and `serialize.ts`. Numbers they share go in `packages/face/src/geometry.ts`.
 3. **Never lose someone's work.** A change to the document's shape needs a migration and a test with an old document. Never rename a storage key without copying what is there.
 4. **A face's `packageId` never changes** once it is made ([0002](docs/adrs/0002-every-face-has-a-permanent-app-id.md)).

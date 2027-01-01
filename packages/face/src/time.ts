@@ -64,6 +64,8 @@ export function complicationPreview(p: ComplicationProvider, date: Date, sample:
       return { title: 'BATT', text: `${sample.battery}%`, progress: sample.battery / 100 };
     case 'date':
       return { title: DOW_S[date.getDay()].toUpperCase(), text: String(date.getDate()), progress: 0 };
+    case 'heartRate':
+      return { title: 'BPM', text: String(sample.heartRate), progress: 0 };
     case 'nextEvent':
       return { title: 'NEXT', text: '14:30', progress: 0 };
   }
@@ -75,4 +77,5 @@ export const PROVIDERS: { id: ComplicationProvider; label: string }[] = [
   { id: 'sunrise', label: 'Sunrise / sunset' },
   { id: 'date', label: 'Date' },
   { id: 'nextEvent', label: 'Next event' },
+  { id: 'heartRate', label: 'Heart rate' },
 ];

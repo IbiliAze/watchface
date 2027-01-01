@@ -21,7 +21,8 @@ Why things are the way they are. [How to write one](../.claude/skills/write-adr/
 | [0003](adrs/0003-solid-grey-panels-so-only-the-watch-has-colour.md) | Solid grey panels, so only the watch has colour |
 | [0004](adrs/0004-continuous-corners-where-the-browser-draws-them.md) | Continuous corners where the browser draws them |
 | [0005](adrs/0005-github-for-people-gitlab-for-releases.md) | GitHub for people, GitLab for releases |
-| [0006](adrs/0006-live-data-ships-only-when-the-format-documents-it.md) | Live data ships only when the format documents it |
+| [0006](adrs/0006-live-data-ships-only-when-the-format-documents-it.md) | Live data ships only when the format documents it (replaced by 0007) |
+| [0007](adrs/0007-a-face-is-exported-in-the-lowest-version-it-needs.md) | A face is exported in the lowest version it needs |
 
 ## Runbooks
 

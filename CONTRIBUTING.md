@@ -10,7 +10,7 @@ A security problem goes [here, in private](SECURITY.md).
 
 ## Before a large change
 
-Open an issue first. A face can only hold what Watch Face Format version 1 can show, so some good ideas cannot be exported yet. It is better to find that out before you write the code.
+Open an issue first. A face can only hold what Watch Face Format can show, in version 1 or 2, so some good ideas cannot be exported yet. It is better to find that out before you write the code.
 
 ## Set up
 

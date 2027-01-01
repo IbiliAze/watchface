@@ -9,6 +9,7 @@ import { DataFields } from './DataFields';
 import { HandsFields } from './HandsFields';
 import { IndicesFields } from './IndicesFields';
 import { FONT_OPTS, TypeFields } from './TypeFields';
+import { VersionNote } from './VersionNote';
 
 /** What only this kind of layer has. */
 export function KindFields({ layer }: { layer: Layer }) {
@@ -85,6 +86,8 @@ export function KindFields({ layer }: { layer: Layer }) {
             <Select label="Font" value={layer.font} options={FONT_OPTS} onChange={(v) => set('font', v)} />
           </Field>
           <Note>Whoever wears the face can choose other data on the watch.</Note>
+          {layer.provider === 'heartRate' && <Note>Some watches show a way into their health app here instead of the number.</Note>}
+          <VersionNote layer={layer} />
           {layer.provider === 'date' && (
             <Note>The watch decides how it writes the date here. For the number alone, add a Date layer with the format “7”.</Note>
           )}

@@ -1,4 +1,4 @@
-import { fontById } from '@watchface/face';
+import { fontById, layerVersion, NEEDS } from '@watchface/face';
 import { Check, Download, FileDown, TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { exportWatchFace, planExport } from '../../export/exportZip';
@@ -25,12 +25,21 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const megabytes = plan.jobs.reduce((a, j) => a + j.width * j.height * 4, 0) / 1024 / 1024;
   const visible = doc.layers.filter((l) => l.visible).length;
   const folder = slug(doc.name);
+  const newer = [...new Set(doc.layers.filter((l) => l.visible && layerVersion(l) > 1).map((l) => `“${l.name}”`))];
 
   const checks = [
     {
       ok: visible > 0,
       text: visible ? `${many(visible, 'layer')} will show` : 'No layer is showing, so the face would be blank. Show or add one first.',
     },
+    ...(newer.length
+      ? [
+          {
+            ok: false,
+            text: `Needs Wear OS ${NEEDS[plan.version].wearOs} or newer, because of ${newer.join(', ')}. Hide or delete ${newer.length > 1 ? 'them' : 'it'} for a face that also works on Wear OS 4.`,
+          },
+        ]
+      : []),
     ...(plan.complicationCount ? [{ ok: true, text: `${many(plan.complicationCount, 'complication')}, of 8 allowed` }] : []),
     {
       ok: megabytes < 10,
@@ -60,7 +69,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     <Dialog
       width={580}
       title={`Export ${doc.name || 'your face'}`}
-      description="You get an Android project for Wear OS 4 and newer, which includes the Galaxy Watch4 and every Galaxy Watch since. Build it on a computer with Java and the Android SDK, then install it on your watch."
+      description={`You get an Android project for Wear OS ${NEEDS[plan.version].wearOs} and newer${plan.version === 1 ? ', which includes the Galaxy Watch4 and every Galaxy Watch since' : ''}. Build it on a computer with Java and the Android SDK, then install it on your watch.`}
       onClose={onClose}
     >
       <ul className={css.checks}>

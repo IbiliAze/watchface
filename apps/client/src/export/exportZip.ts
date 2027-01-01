@@ -3,7 +3,7 @@ import JSZip from 'jszip';
 import { DEFAULT_SAMPLE, fontById, type AnalogHandsLayer, type Layer, type WatchFaceDoc } from '@watchface/face';
 import { loadFonts } from '../utils/fonts';
 import { measureText } from '../render/bounds';
-import { drawHand, drawLayer, drawMoonLight, renderFace, resolveColor } from '../render/faceRenderer';
+import { drawHand, drawLayer, drawMoonLight, drawWeather, renderFace, resolveColor } from '../render/faceRenderer';
 import { getImage } from '../render/assets';
 import { downloadBlob, slug } from '../store/persistence';
 import { buildWatchFace, projectFiles, versionCodeAt, type RasterJob, type WffBuild } from '@watchface/wff';
@@ -45,6 +45,10 @@ async function renderJob(doc: WatchFaceDoc, job: RasterJob): Promise<Blob> {
     const { color } = layer as Extract<Layer, { kind: 'data' }>;
     ctx.translate(job.width / 2, job.height / 2);
     drawMoonLight(ctx, job.phase, job.width / 2, resolveColor(color, { accent, accentMode: job.accentMode }));
+  } else if (job.type === 'weather') {
+    const { color } = layer as Extract<Layer, { kind: 'data' }>;
+    ctx.translate(job.width / 2, job.height / 2);
+    drawWeather(ctx, job.icon, job.width, resolveColor(color, { accent, accentMode: job.accentMode }));
   } else if (job.type === 'image') {
     const img = getImage((layer as Extract<Layer, { kind: 'image' }>).src);
     if (img) ctx.drawImage(img, 0, 0, job.width, job.height);
@@ -82,6 +86,7 @@ export async function exportWatchFace(doc: WatchFaceDoc, onProgress?: (p: number
     name: doc.name || 'Watch face',
     packageId: doc.packageId,
     versionCode: versionCodeAt(new Date()),
+    formatVersion: build.version,
     strings: build.strings,
     editable,
   });

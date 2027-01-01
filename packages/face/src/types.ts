@@ -1,7 +1,8 @@
 /**
  * The watch face document. Every renderer (2D canvas, 3D exploded view, WFF
  * serializer) reads from this one model. Only features that Watch Face Format
- * v1 can express are modelled here ("only offer what exports").
+ * can express are modelled here ("only offer what exports"). What needs its
+ * version 2 is listed in `data.ts`; everything else is in version 1.
  */
 
 export const CANVAS = 450;
@@ -129,7 +130,7 @@ export interface DateLayer extends BaseLayer {
   weight: number;
 }
 
-export type ComplicationProvider = 'steps' | 'battery' | 'date' | 'nextEvent' | 'sunrise';
+export type ComplicationProvider = 'steps' | 'battery' | 'date' | 'nextEvent' | 'sunrise' | 'heartRate';
 
 export interface ComplicationLayer extends BaseLayer {
   kind: 'complication';
@@ -176,7 +177,7 @@ export interface ImageLayer extends BaseLayer {
   height: number;
 }
 
-export type DataSource = 'steps' | 'stepGoal' | 'battery' | 'notifications' | 'moon' | 'ampm';
+export type DataSource = 'steps' | 'stepGoal' | 'battery' | 'notifications' | 'moon' | 'ampm' | 'temperature' | 'weather';
 export type DataView = 'text' | 'ring' | 'bar' | 'picture';
 
 /** A value the watch keeps up to date, drawn by the face itself. Unlike a complication, the wearer cannot swap it. */

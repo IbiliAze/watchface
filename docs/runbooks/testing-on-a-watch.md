@@ -4,7 +4,7 @@ The schema and a build cannot show whether a watch draws a face as the editor do
 
 ## You need
 
-- A watch with Wear OS 4 or newer. The emulator from Android Studio is enough for layout, Always-On and most data, but has no real sensors.
+- A watch with Wear OS 4 or newer, or Wear OS 5 for weather and heart rate. The emulator from Android Studio is enough for layout, Always-On and most data, but has no real sensors.
 - `adb`, from the Android SDK's platform tools.
 - An export that is built: see [local development](local-development.md#try-an-export).
 
@@ -36,8 +36,11 @@ Set the editor to the same time, steps, battery and moon as the watch, and compa
 8. **The accent colour:** hold the face, choose Customise, and pick another colour. Everything set to Accent follows.
 9. **Complications** can be swapped for another.
 10. **Always-On:** hidden layers go dark, and the face stays on.
-
-If heart rate is to be offered one day, that needs a real watch being worn, without any question about permission going unanswered ([0006](../adrs/0006-live-data-ships-only-when-the-format-documents-it.md)).
+11. **The second hand** ticks once a second, ticks finely or moves smoothly, as chosen in the editor.
+12. **A hand in two colours**, one of them Accent: both parts turn together and meet at the centre, and only one follows the colour picked under Customise.
+13. **Without a title,** a complication has its value in the middle. The Date complication: write down what it shows.
+14. **Weather:** the picture, its name and the temperature match the watch's own weather app, by day and after sunset. Turn location off: `--` shows instead.
+15. **Heart rate**, on a watch being worn: a number, or a way into the maker's health app. Write down which, and whether the watch asked for permission ([0007](../adrs/0007-a-face-is-exported-in-the-lowest-version-it-needs.md)).
 
 ## Seen so far
 

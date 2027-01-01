@@ -29,7 +29,7 @@ describe('the time', () => {
 
 describe('complication previews', () => {
   it('has something to show for every provider', () => {
-    expect(PROVIDERS.map((p) => complicationPreview(p.id, night).text)).toEqual(['84%', '6,240', '16:42', '9', '14:30']);
+    expect(PROVIDERS.map((p) => complicationPreview(p.id, night).text)).toEqual(['84%', '6,240', '16:42', '9', '14:30', '72']);
   });
   it('follows the sample battery and steps', () => {
     const sample = { ...DEFAULT_SAMPLE, battery: 5, steps: 12345 };
