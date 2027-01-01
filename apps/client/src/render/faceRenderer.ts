@@ -13,9 +13,11 @@ import {
   formatDate,
   formatTime,
   handAngles,
+  isHollow,
   linearEndpoints,
   moonShape,
   ringText,
+  strokeBox,
   type AccentMode,
   type AnalogHandsLayer,
   type BackgroundLayer,
@@ -440,31 +442,39 @@ function drawShape(ctx: Ctx, l: ShapeLayer, env: DrawEnv) {
   const color = resolveColor(l.color, env);
   ctx.fillStyle = color;
   ctx.strokeStyle = color;
-  ctx.lineWidth = l.strokeWidth;
+  const line = strokeBox(l);
+  ctx.lineWidth = line.thickness;
   ctx.lineCap = 'round';
   const rx = l.width / 2;
   const ry = l.height / 2;
   ctx.beginPath();
   switch (l.shape) {
     case 'circle':
-      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fill();
-      break;
     case 'ring':
-      ctx.ellipse(0, 0, rx - l.strokeWidth / 2, ry - l.strokeWidth / 2, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      if (isHollow(l)) {
+        ctx.ellipse(0, 0, line.width / 2, line.height / 2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
       break;
     case 'arc': {
       // 0° = 12 o'clock, clockwise (matches WFF).
       const s = ((l.startAngle - 90) * Math.PI) / 180;
       const e = ((l.startAngle + l.sweepAngle - 90) * Math.PI) / 180;
-      ctx.ellipse(0, 0, rx - l.strokeWidth / 2, ry - l.strokeWidth / 2, 0, s, e);
+      ctx.ellipse(0, 0, line.width / 2, line.height / 2, 0, s, e);
       ctx.stroke();
       break;
     }
     case 'rect':
-      roundRect(ctx, -rx, -ry, l.width, l.height, l.cornerRadius);
-      ctx.fill();
+      if (isHollow(l)) {
+        roundRect(ctx, -rx + line.inset, -ry + line.inset, line.width, line.height, line.radius);
+        ctx.stroke();
+      } else {
+        roundRect(ctx, -rx, -ry, l.width, l.height, l.cornerRadius);
+        ctx.fill();
+      }
       break;
   }
 }

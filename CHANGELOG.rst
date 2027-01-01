@@ -13,6 +13,11 @@ What changes for someone who designs faces, newest first. A release's date is ad
   Ctrl or Command with ``]`` and ``[`` moves it; with Shift, all the way.
 - A switch to hide a complication's title, which centres its value.
 - A date as its number alone.
+- Circles and rectangles as an outline, empty inside.
+
+**Fixed**
+
+- A ring or an arc with a line thicker than itself no longer stops the face from being drawn.
 
 0.2.0 (2026-12-31)
 ------------------

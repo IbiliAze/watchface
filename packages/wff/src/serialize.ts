@@ -20,8 +20,10 @@ import {
   complicationText,
   WIDEST,
   formatTime,
+  isHollow,
   linearEndpoints,
   ringText,
+  strokeBox,
   type AccentMode,
   type AnalogHandsLayer,
   type Color,
@@ -401,20 +403,22 @@ export function buildWatchFace(doc: WatchFaceDoc, measure: Measure): WffBuild {
       case 'shape': {
         const w = layer.width;
         const h = layer.height;
-        const sw = layer.strokeWidth;
+        const line = strokeBox(layer);
         const p = paint(layer.color);
+        const hollow = isHollow(layer);
+        // Filled to the edges, or a line whose middle is half its thickness in from them.
+        const at = hollow ? { x: line.inset, y: line.inset, width: line.width, height: line.height } : { x: 0, y: 0, width: w, height: h };
+        const ink = hollow ? `<Stroke${attrs({ color: p.color, thickness: line.thickness })}/>` : `<Fill color="${p.color}"/>`;
+        const radius = hollow ? line.radius : layer.cornerRadius;
         let shape = '';
-        if (layer.shape === 'circle')
-          shape = `<Ellipse x="0" y="0" width="${num(w)}" height="${num(h)}"><Fill color="${p.color}"/></Ellipse>`;
-        if (layer.shape === 'ring')
-          shape = `<Ellipse${attrs({ x: sw / 2, y: sw / 2, width: w - sw, height: h - sw })}><Stroke${attrs({ color: p.color, thickness: sw })}/></Ellipse>`;
+        if (layer.shape === 'circle' || layer.shape === 'ring') shape = `<Ellipse${attrs(at)}>${ink}</Ellipse>`;
         if (layer.shape === 'arc')
-          shape = `<Arc${attrs({ centerX: w / 2, centerY: h / 2, width: w - sw, height: h - sw, startAngle: layer.startAngle, endAngle: layer.startAngle + layer.sweepAngle })}><Stroke${attrs({ color: p.color, thickness: sw, cap: 'ROUND' })}/></Arc>`;
+          shape = `<Arc${attrs({ centerX: w / 2, centerY: h / 2, width: line.width, height: line.height, startAngle: layer.startAngle, endAngle: layer.startAngle + layer.sweepAngle })}><Stroke${attrs({ color: p.color, thickness: line.thickness, cap: 'ROUND' })}/></Arc>`;
         if (layer.shape === 'rect')
           shape =
-            layer.cornerRadius > 0
-              ? `<RoundRectangle${attrs({ x: 0, y: 0, width: w, height: h, cornerRadiusX: layer.cornerRadius, cornerRadiusY: layer.cornerRadius })}><Fill color="${p.color}"/></RoundRectangle>`
-              : `<Rectangle${attrs({ x: 0, y: 0, width: w, height: h })}><Fill color="${p.color}"/></Rectangle>`;
+            radius > 0
+              ? `<RoundRectangle${attrs({ ...at, cornerRadiusX: radius, cornerRadiusY: radius })}>${ink}</RoundRectangle>`
+              : `<Rectangle${attrs(at)}>${ink}</Rectangle>`;
         body.push(
           `    <PartDraw${attrs(box(layer.x - w / 2, layer.y - h / 2, w, h))}${tintAttr(p.tint)}>`,
           `      ${shape}`,

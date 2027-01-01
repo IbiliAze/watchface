@@ -1,4 +1,4 @@
-import { DATE_FORMATS, PROVIDERS, type Layer } from '@watchface/face';
+import { DATE_FORMATS, isHollow, PROVIDERS, type Layer } from '@watchface/face';
 import { useSetter } from '../../hooks/useSetter';
 import { ColorField } from '../common/ColorField';
 import { Button, Field, Segmented, Select, Slider, Switch, TextInput } from '../common/controls';
@@ -150,7 +150,12 @@ export function KindFields({ layer }: { layer: Layer }) {
               { id: 'rect', label: 'Rect' },
             ]}
           />
-          {(layer.shape === 'ring' || layer.shape === 'arc') && (
+          {(layer.shape === 'circle' || layer.shape === 'rect') && (
+            <Field label="Outline only">
+              <Switch label="Outline only" checked={layer.outline} onChange={(v) => set('outline', v)} />
+            </Field>
+          )}
+          {isHollow(layer) && (
             <Field label="Stroke">
               <Slider label="Stroke" value={layer.strokeWidth} min={1} max={40} onChange={(v) => set('strokeWidth', v)} />
             </Field>

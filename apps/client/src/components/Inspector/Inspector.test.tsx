@@ -78,3 +78,14 @@ it('hides the title of a complication', async () => {
   await userEvent.click(screen.getByRole('switch', { name: 'Title' }));
   expect(layer()).toMatchObject({ showTitle: false });
 });
+
+it('turns a rectangle into an outline, and then offers the thickness of its line', async () => {
+  show('shape');
+  await userEvent.click(screen.getByRole('radio', { name: 'Rect' }));
+  expect(screen.queryByRole('slider', { name: 'Stroke' })).toBeNull();
+  await userEvent.click(screen.getByRole('switch', { name: 'Outline only' }));
+  expect(layer()).toMatchObject({ shape: 'rect', outline: true });
+  expect(screen.getByRole('slider', { name: 'Stroke' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('radio', { name: 'Arc' }));
+  expect(screen.queryByRole('switch', { name: 'Outline only' })).toBeNull();
+});

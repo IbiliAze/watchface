@@ -36,6 +36,7 @@ const fill = z.discriminatedUnion('type', [
   z.object({ type: z.literal('image'), src: z.string() }),
 ]);
 
+// A field with a default was added after 0.2.0. The default is how faces saved before it were drawn.
 const layer = z
   .discriminatedUnion('kind', [
     z.object({ ...base, kind: z.literal('background'), fill }),
@@ -86,7 +87,6 @@ const layer = z
       provider: z.enum(['steps', 'battery', 'date', 'nextEvent', 'sunrise']),
       size: z.number(),
       style: z.enum(['ring', 'plain']),
-      // Faces saved before 0.3.0 have no such field, and show the title.
       showTitle: z.boolean().default(true),
       ringColor: color,
       trackColor: hex,
@@ -106,6 +106,7 @@ const layer = z
       ...base,
       kind: z.literal('shape'),
       shape: z.enum(['circle', 'ring', 'arc', 'rect']),
+      outline: z.boolean().default(false),
       width: z.number(),
       height: z.number(),
       strokeWidth: z.number(),

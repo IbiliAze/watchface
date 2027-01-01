@@ -116,6 +116,7 @@ export function createLayer(kind: LayerKind): Layer {
         ...base(name),
         kind,
         shape: 'ring',
+        outline: false,
         width: 400,
         height: 400,
         strokeWidth: 4,

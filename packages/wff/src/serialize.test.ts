@@ -203,6 +203,23 @@ describe('WFF serializer', () => {
       expect(build('shape', { shape: 'rect', cornerRadius: 12 }).xml).toContain('<RoundRectangle');
       expect(build('shape', { shape: 'rect', cornerRadius: 0 }).xml).toContain('<Rectangle');
     });
+    it('draws a circle and a rectangle as outlines', () => {
+      const outline = { outline: true, width: 100, height: 60, strokeWidth: 10, color: '#ff0000' };
+      const circle = build('shape', { ...outline, shape: 'circle' }).xml;
+      const round = build('shape', { ...outline, shape: 'rect', cornerRadius: 12 }).xml;
+      const square = build('shape', { ...outline, shape: 'rect', cornerRadius: 0 }).xml;
+      dump('outline-circle', circle);
+      dump('outline-round', round);
+      dump('outline-square', square);
+      const line = '<Stroke color="#FFFF0000" thickness="10"/>';
+      expect(circle).toContain(`<Ellipse x="5" y="5" width="90" height="50">${line}</Ellipse>`);
+      expect(round).toContain(`<RoundRectangle x="5" y="5" width="90" height="50" cornerRadiusX="7" cornerRadiusY="7">${line}`);
+      expect(square).toContain(`<Rectangle x="5" y="5" width="90" height="50">${line}</Rectangle>`);
+      for (const xml of [circle, round, square]) expect(xml).not.toContain('<Fill color="#FFFF0000"/>');
+    });
+    it('never writes a ring smaller than nothing', () => {
+      expect(build('shape', { shape: 'ring', width: 30, height: 30, strokeWidth: 40 }).xml).toContain('width="1" height="1"><Stroke');
+    });
     it('writes 12-hour time with seconds', () => {
       expect(build('digitalTime', { hour24: false, showSeconds: true }).xml).toContain('format="hh:mm:ss" hourFormat="12"');
     });

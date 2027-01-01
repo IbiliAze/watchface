@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SAMPLE } from './data';
 import { cssFont, FONTS, fontById } from './fonts';
-import { complicationText, linearEndpoints, ringText } from './geometry';
+import { complicationText, isHollow, linearEndpoints, ringText, strokeBox } from './geometry';
 import { complicationPreview, DATE_FORMATS, formatDate, formatTime, handAngles, PROVIDERS } from './time';
 
 /** Monday 9 November 2026, 22:08:30.500. */
@@ -51,6 +51,18 @@ describe('geometry', () => {
     expect(ringText({ width: 100, caption: '' })).toEqual({ value: { size: 24, dy: 0 }, caption: null });
     const both = ringText({ width: 100, caption: 'STEPS' });
     expect(both.caption!.dy).toBeLessThan(both.value.dy);
+  });
+  it('keeps a hollow shape’s line inside its box', () => {
+    const box = { width: 100, height: 60, strokeWidth: 10, cornerRadius: 12 };
+    expect(strokeBox(box)).toEqual({ thickness: 10, inset: 5, width: 90, height: 50, radius: 7 });
+    expect(strokeBox({ ...box, cornerRadius: 2 }).radius).toBe(0);
+    expect(isHollow({ shape: 'arc', outline: false })).toBe(true);
+    expect(isHollow({ shape: 'rect', outline: false })).toBe(false);
+  });
+  it('thins a line that is too thick for its shape', () => {
+    const tiny = strokeBox({ width: 30, height: 2, strokeWidth: 40, cornerRadius: 0 });
+    expect(tiny.thickness).toBe(1);
+    expect(Math.min(tiny.width, tiny.height)).toBeGreaterThan(0);
   });
   it('centres a complication’s value when its title is hidden', () => {
     expect(complicationText({ size: 100, showTitle: false })).toEqual({ value: { size: 24, dy: 0 }, caption: null });

@@ -40,6 +40,10 @@ describe('parseDoc', () => {
     expect(parseDoc(before('complication', 'showTitle')).layers[0]).toMatchObject({ showTitle: true });
   });
 
+  it('opens a shape from before outlines, filled', () => {
+    expect(parseDoc(before('shape', 'outline')).layers[0]).toMatchObject({ outline: false });
+  });
+
   it.each([[null], ['a face'], [{}], [{ ...createDoc(), version: 99 }], [{ ...createDoc(), packageId: 'com.bank.app' }]])(
     'refuses %j',
     (input) => {

@@ -140,6 +140,8 @@ export type ShapeKind = 'circle' | 'ring' | 'arc' | 'rect';
 export interface ShapeLayer extends BaseLayer {
   kind: 'shape';
   shape: ShapeKind;
+  /** Circles and rectangles only: the line around them, empty inside. Rings and arcs are always that. */
+  outline: boolean;
   width: number;
   height: number;
   strokeWidth: number;
