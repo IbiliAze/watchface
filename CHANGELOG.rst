@@ -16,6 +16,14 @@ What changes for someone who designs faces, newest first. A release's date is ad
 - Circles and rectangles as an outline, empty inside.
 - Indices at the hours you choose, such as 12, 3, 6 and 9, or only 12. The other hours get shorter marks, or none.
 - Ticks with round or square ends, or anything between.
+- Five more hands: leaf, pencil, arrow, pomme and skeleton. Hands with corners can have them sharper or rounder.
+- A colour of its own for the tail of a hand.
+- A second hand that ticks finely, five times a second, beside one that ticks or moves smoothly.
+
+**Changed**
+
+- The preview moves the second hand in the same steps as the watch. A ticking hand is now exported as one, instead of
+  leaving the movement to the watch.
 
 **Fixed**
 

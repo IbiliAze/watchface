@@ -103,3 +103,31 @@ it('chooses the main hours from a list or one by one, and then sizes the others'
   expect(layer()).toMatchObject({ hours: [1, 3, 6, 12] });
   expect(sets).toHaveDisplayValue('Your own');
 });
+
+it('gives a hand’s tail a colour of its own, and takes it away again', async () => {
+  show('analogHands');
+  const own = screen.getByRole('switch', { name: 'A colour of its own for the tail' });
+  await userEvent.click(own);
+  expect(layer()).toMatchObject({ hour: { color: '#f4f4f6', tailColor: 'accent' } });
+  await userEvent.click(own);
+  expect((layer() as { hour: { tailColor?: string } }).hour.tailColor).toBeUndefined();
+});
+
+it('makes the second hand tick, tick finely or move smoothly, in one undo step', async () => {
+  show('analogHands');
+  const movement = screen.getByRole('combobox', { name: 'Movement of the second hand' });
+  expect(movement).toHaveDisplayValue('Smooth');
+  await userEvent.selectOptions(movement, 'Fine ticking');
+  expect(layer()).toMatchObject({ sweep: true, sweepRate: 5 });
+  await userEvent.selectOptions(movement, 'Ticking');
+  expect(layer()).toMatchObject({ sweep: false });
+  expect(useDesign.getState().past).toHaveLength(2);
+});
+
+it('offers corners only for hands that have them', async () => {
+  show('analogHands');
+  expect(screen.getByRole('slider', { name: 'Corner radius' })).toBeInTheDocument();
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Hand style' }), 'Leaf');
+  expect(layer()).toMatchObject({ hour: { shape: 'leaf' } });
+  expect(screen.queryByRole('slider', { name: 'Corner radius' })).toBeNull();
+});

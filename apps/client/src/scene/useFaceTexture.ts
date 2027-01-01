@@ -4,13 +4,15 @@ import * as THREE from 'three';
 import { onAssetLoaded } from '../render/assets';
 import { drawGuides, drawSelection } from '../render/selection';
 import { renderFace } from '../render/faceRenderer';
-import { CANVAS, type WatchFaceDoc } from '@watchface/face';
+import { CANVAS, secondRate, type WatchFaceDoc } from '@watchface/face';
 import { useDesign } from '../store/designStore';
 import { useUI } from '../store/uiStore';
 
 export const previewDate = () => new Date(useUI.getState().previewTime ?? Date.now());
 
-const needsContinuous = (doc: WatchFaceDoc) => doc.layers.some((l) => l.visible && l.kind === 'analogHands' && l.second.enabled && l.sweep);
+/** How many times a second the face changes by itself: as often as its fastest second hand steps. */
+const stepsPerSecond = (doc: WatchFaceDoc) =>
+  Math.max(1, ...doc.layers.map((l) => (l.visible && l.kind === 'analogHands' && l.second.enabled ? secondRate(l) : 1)));
 
 function makeTexture(size: number) {
   const canvas = document.createElement('canvas');
@@ -25,12 +27,12 @@ function makeTexture(size: number) {
 
 /**
  * The live face texture. It only repaints when something visible changed:
- * the document, selection, AOD, accent, the displayed second, or every frame
- * (throttled to ~30 fps) while a sweeping second hand is on screen.
+ * the document, selection, AOD, accent, the displayed second, or a step of
+ * a second hand that moves more often than that, as it will on the watch.
  */
 export function useFaceTexture(size = 1024) {
   const t = useMemo(() => makeTexture(size), [size]);
-  const last = useRef({ key: '', sec: -1, at: 0 });
+  const last = useRef({ key: '', step: -1 });
   const dirty = useRef(true);
 
   useEffect(() => {
@@ -39,17 +41,15 @@ export function useFaceTexture(size = 1024) {
   }, []);
   useEffect(() => () => t.tex.dispose(), [t]);
 
-  useFrame((state) => {
+  useFrame(() => {
     const doc = useDesign.getState().doc;
     const ui = useUI.getState();
     const date = previewDate();
     const sel = ui.exploded || ui.ambient ? null : ui.selectedId;
     const hov = ui.exploded || ui.ambient ? null : ui.hoverId;
     const key = `${doc.updatedAt}|${doc.layers.length}|${sel}|${hov}|${ui.ambient}|${ui.accentIndex}|${ui.previewTime ?? ''}|${Object.values(ui.sample)}|${ui.guides.x},${ui.guides.y}`;
-    const sec = Math.floor(date.getTime() / 1000);
-    const now = state.clock.elapsedTime;
-    const continuous = !ui.ambient && needsContinuous(doc) && now - last.current.at > 1 / 30;
-    const changed = dirty.current || key !== last.current.key || sec !== last.current.sec || continuous;
+    const step = Math.floor((date.getTime() * (ui.ambient ? 1 : stepsPerSecond(doc))) / 1000);
+    const changed = dirty.current || key !== last.current.key || step !== last.current.step;
     if (!changed) return;
 
     renderFace(t.ctx, doc, date, {
@@ -69,7 +69,7 @@ export function useFaceTexture(size = 1024) {
     if (sel) drawGuides(t.ctx, ui.guides, scale);
     t.tex.needsUpdate = true;
     dirty.current = false;
-    last.current = { key, sec, at: now };
+    last.current = { key, step };
   });
 
   return t.tex;

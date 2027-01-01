@@ -51,6 +51,7 @@ export function createLayer(kind: LayerKind): Layer {
         minute: { shape: 'dauphine', color: '#f4f4f6', length: 170, width: 11, tail: 22 },
         second: { shape: 'needle', color: ACCENT, length: 190, width: 3, tail: 40, enabled: true },
         sweep: true,
+        sweepRate: 15,
         capColor: ACCENT,
         capSize: 12,
       };

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SAMPLE } from './data';
 import { cssFont, FONTS, fontById } from './fonts';
-import { complicationText, isHollow, linearEndpoints, ringText, strokeBox } from './geometry';
-import { complicationPreview, DATE_FORMATS, formatDate, formatTime, handAngles, PROVIDERS } from './time';
+import { complicationText, handColors, handCorner, handExtent, isHollow, linearEndpoints, ringText, strokeBox } from './geometry';
+import { complicationPreview, DATE_FORMATS, formatDate, formatTime, handAngles, PROVIDERS, secondRate } from './time';
 
 /** Monday 9 November 2026, 22:08:30.500. */
 const night = new Date(2026, 10, 9, 22, 8, 30, 500);
@@ -16,9 +16,11 @@ describe('the time', () => {
     expect(formatTime(midnight, false, false)).toBe('12:05');
   });
   it('turns the hands, and only a sweeping one between seconds', () => {
-    expect(handAngles(night, false).second).toBe(180);
-    expect(handAngles(night, true).second).toBe(183);
-    expect(handAngles(midnight, false).hour).toBeCloseTo(2.56, 1);
+    expect(handAngles(night, secondRate({ sweep: false, sweepRate: 15 })).second).toBe(180);
+    // Half way through the second: two of five steps, or seven of fifteen.
+    expect(handAngles(night, secondRate({ sweep: true, sweepRate: 5 })).second).toBeCloseTo(182.4);
+    expect(handAngles(night, secondRate({ sweep: true, sweepRate: 15 })).second).toBeCloseTo(182.8);
+    expect(handAngles(midnight, 1).hour).toBeCloseTo(2.56, 1);
   });
   it('writes the date in every format offered', () => {
     expect(DATE_FORMATS.map((f) => formatDate(night, f.id))).toEqual(['9', 'Mon 9', 'Monday', '9 Nov', 'Nov 9', 'Mon 9 Nov']);
@@ -51,6 +53,25 @@ describe('geometry', () => {
     expect(ringText({ width: 100, caption: '' })).toEqual({ value: { size: 24, dy: 0 }, caption: null });
     const both = ringText({ width: 100, caption: 'STEPS' });
     expect(both.caption!.dy).toBeLessThan(both.value.dy);
+  });
+  const hand = { shape: 'baton', color: '#ffffff', length: 100, width: 20, tail: 20 } as const;
+  it('gives each hand its own corners until the person sets them, and no more than fit', () => {
+    expect(handCorner(hand)).toBe(6);
+    expect(handCorner({ ...hand, shape: 'sword' })).toBe(0);
+    expect(handCorner({ ...hand, corner: 2 })).toBe(2);
+    expect(handCorner({ ...hand, corner: 15, width: 4 })).toBe(2);
+  });
+  it('knows how far each hand reaches past its width', () => {
+    expect(handExtent(hand)).toEqual({ half: 10, below: 20 });
+    expect(handExtent({ ...hand, shape: 'needle', width: 4 })).toEqual({ half: 7.2, below: 22.2 });
+    expect(handExtent({ ...hand, shape: 'needle', width: 4, tail: 5 })).toEqual({ half: 2, below: 5 });
+    expect(handExtent({ ...hand, shape: 'arrow' }).half).toBe(18);
+    expect(handExtent({ ...hand, shape: 'pomme' }).half).toBe(18);
+  });
+  it('has one colour for a hand, unless it has a tail with its own', () => {
+    expect(handColors(hand)).toEqual(['#ffffff', '#ffffff']);
+    expect(handColors({ ...hand, tailColor: 'accent' })).toEqual(['#ffffff', 'accent']);
+    expect(handColors({ ...hand, tailColor: 'accent', tail: 0 })).toEqual(['#ffffff', '#ffffff']);
   });
   it('keeps a hollow shape’s line inside its box', () => {
     const box = { width: 100, height: 60, strokeWidth: 10, cornerRadius: 12 };

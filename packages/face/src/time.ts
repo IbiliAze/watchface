@@ -1,10 +1,12 @@
 import { DEFAULT_SAMPLE, type Sample } from './data';
-import type { ComplicationProvider, DateFormat } from './types';
+import type { AnalogHandsLayer, ComplicationProvider, DateFormat } from './types';
 
-/** Hand angles in degrees (0 = 12 o'clock, clockwise). */
-export function handAngles(date: Date, sweep: boolean) {
-  const ms = date.getMilliseconds();
-  const s = date.getSeconds() + (sweep ? ms / 1000 : 0);
+/** How many steps the second hand takes in a second: one when it ticks. */
+export const secondRate = (l: Pick<AnalogHandsLayer, 'sweep' | 'sweepRate'>) => (l.sweep ? l.sweepRate : 1);
+
+/** Hand angles in degrees (0 = 12 o'clock, clockwise). `rate` is the second hand's steps in a second. */
+export function handAngles(date: Date, rate: number) {
+  const s = date.getSeconds() + Math.floor((date.getMilliseconds() * rate) / 1000) / rate;
   const m = date.getMinutes() + s / 60;
   const h = (date.getHours() % 12) + m / 60;
   return { hour: h * 30, minute: m * 6, second: s * 6 };

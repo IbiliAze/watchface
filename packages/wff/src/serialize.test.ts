@@ -46,7 +46,7 @@ describe('colour + naming helpers', () => {
 
 describe('hand math', () => {
   it('puts hands at 10:08:30 correctly', () => {
-    const a = handAngles(new Date(2026, 0, 1, 10, 8, 30), false);
+    const a = handAngles(new Date(2026, 0, 1, 10, 8, 30), 1);
     expect(a.second).toBe(180);
     expect(a.minute).toBeCloseTo(51);
     expect(a.hour).toBeCloseTo(304.25);
@@ -230,6 +230,41 @@ describe('WFF serializer', () => {
       expect(b.xml).not.toContain('<PartDraw');
       expect(b.xml).toMatch(/<HourHand[^>]*tintColor/);
       expect(b.xml).not.toMatch(/<MinuteHand[^>]*tintColor/);
+    });
+    it('gives a hand with the accent on one side two pictures, and tints only that one', () => {
+      const { hour, minute, second } = createLayer('analogHands') as Extract<Layer, { kind: 'analogHands' }>;
+      const b = build('analogHands', {
+        hour: { ...hour, tailColor: 'accent' },
+        minute: { ...minute, tailColor: '#ff0000' },
+        second: { ...second, color: '#ffffff', tailColor: 'accent' },
+        capSize: 0,
+      });
+      dump('two-colour-hands', b.xml);
+      const pictures = b.jobs.flatMap((j) => (j.type === 'hand' ? [[j.name, j.accentMode]] : []));
+      expect(pictures).toEqual([
+        ['layer_0_hour', 'hide'],
+        ['layer_0_hour_accent', 'only'],
+        ['layer_0_minute', 'normal'],
+        ['layer_0_second', 'hide'],
+        ['layer_0_second_accent', 'only'],
+      ]);
+      expect(b.xml.match(/<HourHand[^>]*>/g)!.map((t) => t.includes('tintColor'))).toEqual([false, true]);
+      // Both halves of the second hand rest and move together.
+      expect(b.xml.match(/<SecondHand[^>]*>\s*<Variant[^>]*>\s*<Sweep frequency="15"\/>/g)).toHaveLength(2);
+      expect(b.xml).toContain('<UserConfigurations>');
+    });
+    it('ticks, ticks finely or sweeps', () => {
+      const ticking = build('analogHands', { sweep: false }).xml;
+      dump('ticking', ticking);
+      expect(ticking).toContain('<Tick strength="0" duration="0.1"/>');
+      expect(ticking).not.toContain('<Sweep');
+      const fine = build('analogHands', { sweepRate: 5 }).xml;
+      dump('fine-ticking', fine);
+      expect(fine).toContain('<Sweep frequency="5"/>');
+    });
+    it('makes the picture of a hand wide enough for its head', () => {
+      const arrow = { shape: 'arrow', color: '#fff', length: 100, width: 20, tail: 20 } as const;
+      expect(handBox(arrow).width).toBe(56);
     });
     it('turns, scales, fades and rests a complication on its slot', () => {
       const { xml } = build('complication', { rotation: 10, scale: 1.2, opacity: 0.5, ambientVisible: false, textColor: '#ffffff80' });

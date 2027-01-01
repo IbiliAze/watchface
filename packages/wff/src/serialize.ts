@@ -20,6 +20,8 @@ import {
   complicationText,
   WIDEST,
   formatTime,
+  handColors,
+  handExtent,
   isHollow,
   linearEndpoints,
   ringText,
@@ -161,10 +163,8 @@ export const HAND_PAD = 10;
 
 /** PNG box for a hand drawn pointing up, with the pivot at (width/2, pivotFromTop). */
 export function handBox(s: HandStyle) {
-  const counter = s.shape === 'needle' && s.tail > 8 ? Math.max(s.width * 1.8, 4) : 0;
-  const halfW = Math.max(s.width / 2, counter);
-  const below = Math.max(s.tail, counter ? s.tail * 0.75 + counter : 0);
-  const width = Math.ceil(halfW * 2 + HAND_PAD * 2);
+  const { half, below } = handExtent(s);
+  const width = Math.ceil(half * 2 + HAND_PAD * 2);
   const height = Math.ceil(s.length + below + HAND_PAD * 2);
   return { width, height, pivotFromTop: HAND_PAD + s.length };
 }
@@ -175,7 +175,12 @@ export function renderedColors(l: Layer): Color[] {
     case 'background':
       return l.fill.type === 'solid' ? [l.fill.color] : [];
     case 'analogHands':
-      return [l.hour.color, l.minute.color, ...(l.second.enabled ? [l.second.color] : []), ...(l.capSize > 0 ? [l.capColor] : [])];
+      return [
+        ...handColors(l.hour),
+        ...handColors(l.minute),
+        ...(l.second.enabled ? handColors(l.second) : []),
+        ...(l.capSize > 0 ? [l.capColor] : []),
+      ];
     case 'indices':
       return [l.color, ...(l.showMinor ? [l.minorColor] : [])];
     case 'complication':
@@ -481,6 +486,9 @@ export function buildWatchFace(doc: WatchFaceDoc, measure: Measure): WffBuild {
   return { xml, strings, jobs, fonts: [...fonts], warnings, complicationCount: slotId };
 }
 
+/** A tick is over in a tenth of a second and does not overshoot. The preview shows it as a jump. */
+const movement = (l: AnalogHandsLayer) => (l.sweep ? `<Sweep frequency="${l.sweepRate}"/>` : '<Tick strength="0" duration="0.1"/>');
+
 function analogClock(layer: AnalogHandsLayer, name: string, jobs: RasterJob[]) {
   const lines = [`    <AnalogClock x="0" y="0" width="${CANVAS}" height="${CANVAS}">`];
   const hands: ['hour' | 'minute' | 'second', string][] = [
@@ -493,10 +501,7 @@ function analogClock(layer: AnalogHandsLayer, name: string, jobs: RasterJob[]) {
     if (key === 'second' && !layer.second.enabled) continue;
     const box = handBox(s);
     const res = `${name}_${key}`;
-    const accent = s.color === ACCENT;
-    jobs.push({ type: 'hand', name: res, layerId: layer.id, hand: key, ...box, accentMode: accent ? 'only' : 'normal' });
-    const a = attrs({
-      resource: res,
+    const at = attrs({
       x: Math.round(layer.x - box.width / 2),
       y: Math.round(layer.y - box.pivotFromTop),
       width: box.width,
@@ -504,12 +509,21 @@ function analogClock(layer: AnalogHandsLayer, name: string, jobs: RasterJob[]) {
       pivotX: 0.5,
       pivotY: Math.round((box.pivotFromTop / box.height) * 10000) / 10000,
     });
-    if (key === 'second') {
-      lines.push(`      <${tag}${a}${tintAttr(accent ? TINT : undefined)}>`, `        ${AMBIENT_HIDE}`);
-      if (layer.sweep) lines.push('        <Sweep frequency="15"/>');
-      lines.push(`      </${tag}>`);
-    } else {
-      lines.push(`      <${tag}${a}${tintAttr(accent ? TINT : undefined)}/>`);
+    const accents = handColors(s).filter((c) => c === ACCENT).length;
+    // The watch tints a whole picture. A hand with the accent on one side of its pivot is two, one over the other: the
+    // format allows two of each hand.
+    const pictures: { name: string; accentMode: AccentMode }[] =
+      accents === 1
+        ? [
+            { name: res, accentMode: 'hide' },
+            { name: `${res}_accent`, accentMode: 'only' },
+          ]
+        : [{ name: res, accentMode: accents ? 'only' : 'normal' }];
+    for (const picture of pictures) {
+      jobs.push({ type: 'hand', layerId: layer.id, hand: key, ...box, ...picture });
+      const open = `<${tag} resource="${picture.name}"${at}${tintAttr(picture.accentMode === 'only' ? TINT : undefined)}`;
+      if (key === 'second') lines.push(`      ${open}>`, `        ${AMBIENT_HIDE}`, `        ${movement(layer)}`, `      </${tag}>`);
+      else lines.push(`      ${open}/>`);
     }
   }
   lines.push('    </AnalogClock>');

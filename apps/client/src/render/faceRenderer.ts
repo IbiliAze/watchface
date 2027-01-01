@@ -5,6 +5,7 @@ import {
   COMPLICATION_RING_RATIO,
   DEFAULT_SAMPLE,
   RADIAL_RADIUS,
+  arrowHead,
   complicationPreview,
   complicationText,
   cssFont,
@@ -13,10 +14,16 @@ import {
   formatDate,
   formatTime,
   handAngles,
+  handColors,
+  handCorner,
+  handExtent,
   isHollow,
   linearEndpoints,
   moonShape,
+  needleDisc,
+  pommeRing,
   ringText,
+  secondRate,
   strokeBox,
   type AccentMode,
   type AnalogHandsLayer,
@@ -182,64 +189,157 @@ function drawBackground(ctx: Ctx, layer: BackgroundLayer, env: DrawEnv) {
 /** Hand outline in local coords: pivot at 0,0, pointing up (negative y). */
 export function handPath(ctx: Ctx, s: HandStyle) {
   const { length: L, width: w, tail: t } = s;
+  const corner = handCorner(s);
   ctx.beginPath();
   switch (s.shape) {
-    case 'baton': {
-      const r = Math.min(w / 2, 6);
-      roundRect(ctx, -w / 2, -L, w, L + t, r);
+    case 'baton':
+      roundRect(ctx, -w / 2, -L, w, L + t, corner);
       break;
-    }
     case 'dauphine':
-      ctx.moveTo(0, -L);
-      ctx.lineTo(w / 2, -L * 0.12);
-      ctx.lineTo(w * 0.18, t);
-      ctx.lineTo(-w * 0.18, t);
-      ctx.lineTo(-w / 2, -L * 0.12);
-      ctx.closePath();
+      polygon(ctx, mirrored([0, -L], [w / 2, -L * 0.12], [w * 0.18, t]), corner);
       break;
     case 'sword': {
       const tip = Math.min(L * 0.18, w * 1.8);
+      polygon(ctx, mirrored([0, -L], [w / 2, -L + tip], [w * 0.32, t]), corner);
+      break;
+    }
+    case 'needle': {
+      const disc = needleDisc(s);
+      roundRect(ctx, -w / 2, -L, w, L + t, w / 2);
+      if (disc) ctx.arc(0, disc.y, disc.r, 0, Math.PI * 2);
+      break;
+    }
+    case 'leaf': {
+      const stem = Math.max(w * 0.12, 0.75);
+      // A curve reaches half way to its control point: these touch the full width at the middle of the hand.
+      const bulge = w - stem / 2;
       ctx.moveTo(0, -L);
-      ctx.lineTo(w / 2, -L + tip);
-      ctx.lineTo(w * 0.32, t);
-      ctx.lineTo(-w * 0.32, t);
-      ctx.lineTo(-w / 2, -L + tip);
+      ctx.quadraticCurveTo(bulge, -L * 0.5, stem, 0);
+      ctx.lineTo(stem, t);
+      ctx.lineTo(-stem, t);
+      ctx.lineTo(-stem, 0);
+      ctx.quadraticCurveTo(-bulge, -L * 0.5, 0, -L);
       ctx.closePath();
       break;
     }
-    case 'needle':
-      roundRect(ctx, -w / 2, -L, w, L + t, w / 2);
-      if (t > 8) ctx.arc(0, t * 0.75, Math.max(w * 1.8, 4), 0, Math.PI * 2);
+    case 'pencil':
+      polygon(ctx, mirrored([0, -L], [w / 2, -L + Math.min(L * 0.15, w * 0.9)], [w / 2, t]), corner);
       break;
+    case 'arrow': {
+      const head = arrowHead(s);
+      const neck = -L + head.length;
+      polygon(ctx, mirrored([0, -L], [head.half, neck], [w * 0.25, neck], [w * 0.25, t]), corner);
+      break;
+    }
+    case 'pomme': {
+      const ring = pommeRing(s);
+      const stem = Math.max(w * 0.2, 0.75);
+      const line = ring.r * 0.4;
+      polygon(ctx, mirrored([0, -L], [stem, ring.y - ring.r + line / 2]), 0);
+      ctx.moveTo(ring.r, ring.y);
+      ctx.arc(0, ring.y, ring.r, 0, Math.PI * 2);
+      // The other way round, which makes it a hole.
+      ctx.moveTo(ring.r - line, ring.y);
+      ctx.arc(0, ring.y, ring.r - line, 0, Math.PI * 2, true);
+      polygon(ctx, mirrored([stem, ring.y + ring.r - line / 2], [stem, t]), 0);
+      break;
+    }
+    case 'skeleton': {
+      roundRect(ctx, -w / 2, -L, w, L + t, corner);
+      const line = Math.max(1.5, w * 0.2);
+      const half = w / 2 - line;
+      if (half > 0.5) polygon(ctx, mirrored([half, -L + line], [half, -L * 0.25]).reverse(), Math.max(0, corner - line));
+      break;
+    }
   }
 }
 
+type Corner = readonly [x: number, y: number];
+
+/** A hand's outline, clockwise, from its right half listed from the tip down. A point on the axis is not repeated. */
+const mirrored = (...right: Corner[]): Corner[] => [
+  ...right,
+  ...right
+    .filter(([x]) => x !== 0)
+    .map(([x, y]) => [-x, y] as const)
+    .reverse(),
+];
+
+/**
+ * A closed outline with rounded corners. A sharp tip is only blunted: to fit the whole radius into one, the curve would
+ * have to start far down the hand, and the hand would end up much shorter than its length.
+ */
+function polygon(ctx: Ctx, points: Corner[], radius: number) {
+  const at = (i: number) => points[(i + points.length) % points.length];
+  if (radius <= 0) {
+    points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+    return;
+  }
+  const [[ax, ay], [bx, by]] = [at(-1), at(0)];
+  ctx.moveTo((ax + bx) / 2, (ay + by) / 2);
+  points.forEach(([x, y], i) => {
+    const [px, py] = at(i - 1);
+    const [nx, ny] = at(i + 1);
+    const before = Math.hypot(px - x, py - y);
+    const after = Math.hypot(nx - x, ny - y);
+    const cos = ((px - x) * (nx - x) + (py - y) * (ny - y)) / (before * after);
+    const slope = Math.tan(Math.acos(Math.min(1, Math.max(-1, cos))) / 2);
+    const reach = Math.min(radius / slope, radius * 3, before / 2, after / 2);
+    ctx.arcTo(x, y, nx, ny, reach * slope);
+  });
+  ctx.closePath();
+}
+
 export function drawHand(ctx: Ctx, s: HandStyle, angleDeg: number, env: Pick<DrawEnv, 'accent' | 'accentMode' | 'shadows'>) {
-  const color = resolveColor(s.color, env);
+  const [front, tail] = handColors(s);
   ctx.save();
   ctx.rotate((angleDeg * Math.PI) / 180);
-  if (env.shadows && s.color !== ACCENT) {
+  if (front === tail) fillHand(ctx, s, front, env);
+  else {
+    const { half, below } = handExtent(s);
+    const room = 20; // for the shadow
+    const width = (half + room) * 2;
+    // The tail goes a pixel under the front, so no gap shows between them when the hand is turned.
+    for (const [color, y, height] of [
+      [tail, -1, below + room + 1],
+      [front, -s.length - room, s.length + room],
+    ] as const) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(-width / 2, y, width, height);
+      ctx.clip();
+      fillHand(ctx, s, color, env);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+function fillHand(ctx: Ctx, s: HandStyle, color: Color, env: Pick<DrawEnv, 'accent' | 'accentMode' | 'shadows'>) {
+  const plain = color !== ACCENT;
+  if (env.accentMode === 'only' ? plain : env.accentMode === 'hide' && !plain) return;
+  ctx.save();
+  if (env.shadows && plain) {
     ctx.shadowColor = 'rgba(0,0,0,0.55)';
     ctx.shadowBlur = 8;
   }
   handPath(ctx, s);
-  ctx.fillStyle = color;
+  ctx.fillStyle = resolveColor(color, env);
   ctx.fill();
   ctx.shadowColor = 'transparent';
   // Bevel: darken one half for a faceted, lit-from-the-left look.
-  if ((s.shape === 'dauphine' || s.shape === 'sword') && env.accentMode === 'normal') {
-    ctx.save();
+  if ((s.shape === 'dauphine' || s.shape === 'sword') && env.accentMode !== 'only') {
     handPath(ctx, s);
     ctx.clip();
     ctx.fillStyle = 'rgba(0,0,0,0.22)';
     ctx.fillRect(0, -s.length, s.width, s.length + s.tail + 1);
-    ctx.restore();
   }
   ctx.restore();
 }
 
 function drawHands(ctx: Ctx, layer: AnalogHandsLayer, env: DrawEnv) {
-  const a = handAngles(env.date, layer.sweep);
+  const a = handAngles(env.date, secondRate(layer));
   drawHand(ctx, layer.hour, a.hour, env);
   drawHand(ctx, layer.minute, a.minute, env);
   // Second hands are hidden in ambient (exported as an AMBIENT alpha variant).

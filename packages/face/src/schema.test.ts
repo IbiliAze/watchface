@@ -52,6 +52,11 @@ describe('parseDoc', () => {
     expect(() => parseDoc(createDoc('T', [{ ...createLayer('indices'), hours: [13] } as Layer]))).toThrow();
   });
 
+  it('opens hands from before ticking could be fine, as smooth as they were', () => {
+    const doc = before('analogHands', 'sweepRate');
+    expect(parseDoc(doc).layers[0]).toEqual({ ...doc.layers[0], sweepRate: 15 });
+  });
+
   it.each([[null], ['a face'], [{}], [{ ...createDoc(), version: 99 }], [{ ...createDoc(), packageId: 'com.bank.app' }]])(
     'refuses %j',
     (input) => {

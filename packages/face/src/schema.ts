@@ -22,11 +22,13 @@ const base = {
 };
 
 const hand = z.object({
-  shape: z.enum(['baton', 'dauphine', 'sword', 'needle']),
+  shape: z.enum(['baton', 'dauphine', 'sword', 'needle', 'leaf', 'pencil', 'arrow', 'pomme', 'skeleton']),
   color,
   length: z.number(),
   width: z.number(),
   tail: z.number(),
+  tailColor: color.optional(),
+  corner: z.number().min(0).max(15).optional(),
 });
 
 const fill = z.discriminatedUnion('type', [
@@ -47,6 +49,7 @@ const layer = z
       minute: hand,
       second: hand.extend({ enabled: z.boolean() }),
       sweep: z.boolean(),
+      sweepRate: z.union([z.literal(5), z.literal(15)]).default(15),
       capColor: color,
       capSize: z.number(),
     }),

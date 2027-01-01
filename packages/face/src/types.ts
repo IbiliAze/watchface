@@ -51,7 +51,7 @@ interface BaseLayer {
   ambientVisible: boolean;
 }
 
-export type HandShape = 'baton' | 'dauphine' | 'sword' | 'needle';
+export type HandShape = 'baton' | 'dauphine' | 'sword' | 'needle' | 'leaf' | 'pencil' | 'arrow' | 'pomme' | 'skeleton';
 
 export interface HandStyle {
   shape: HandShape;
@@ -59,6 +59,10 @@ export interface HandStyle {
   length: number; // px from pivot
   width: number; // px
   tail: number; // px behind pivot
+  /** The part behind the pivot, when it has a colour of its own. */
+  tailColor?: Color;
+  /** How round the corners are, in px. Each shape has its own when this is not set: see `handCorner`. */
+  corner?: number;
 }
 
 export interface BackgroundLayer extends BaseLayer {
@@ -66,12 +70,17 @@ export interface BackgroundLayer extends BaseLayer {
   fill: Fill;
 }
 
+/** Of the rates the format has, the one that looks like a mechanical watch and the smoothest. */
+export type SweepRate = 5 | 15;
+
 export interface AnalogHandsLayer extends BaseLayer {
   kind: 'analogHands';
   hour: HandStyle;
   minute: HandStyle;
   second: HandStyle & { enabled: boolean };
+  /** Whether the second hand moves between seconds, and then how many steps it takes in one. */
   sweep: boolean;
+  sweepRate: SweepRate;
   capColor: Color;
   capSize: number;
 }
