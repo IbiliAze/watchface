@@ -1,6 +1,6 @@
 # Status of the 0.2.0 plan
 
-As of 2027-01-01. The plan is in [PLAN.md](PLAN.md).
+As of 2027-01-02. The plan is in [PLAN.md](PLAN.md).
 
 | Phase | Status |
 |---|---|

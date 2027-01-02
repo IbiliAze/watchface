@@ -4,7 +4,7 @@ Changelog
 What changes for someone who designs faces, newest first. A release's date is added on the day it is tagged;
 ``scripts/check-release.mjs`` stops a tag without one.
 
-0.3.1 (unreleased)
+0.3.1 (2027-01-02)
 ------------------
 
 **Added**

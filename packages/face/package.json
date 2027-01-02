@@ -1,6 +1,6 @@
 {
   "name": "@watchface/face",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "The watch face document: types, schema and migrations, defaults, templates, time and geometry. No DOM, no React.",
   "license": "MIT",
