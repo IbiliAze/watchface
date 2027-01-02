@@ -5,6 +5,9 @@ import { escapeXml } from './serialize';
 
 export const AGP_VERSION = '8.10.1';
 
+/** From an export to a watch, step by step. Every download links here, so the file must stay where it is. */
+export const INSTALL_GUIDE_URL = 'https://github.com/IbiliAze/watchface/blob/main/docs/install-on-a-watch.md';
+
 /**
  * Android installs an export over the last one only when this is no lower: minutes since 1970, so each export is newer
  * than the one before and it stays under Google Play's limit of 2,100,000,000.
@@ -123,31 +126,43 @@ ${Object.entries(opts.strings)
 A Watch Face Format (v${opts.formatVersion}) watch face exported from [Watchface](https://watchface.cloud).
 It is for watches with Wear OS ${needs.wearOs} or newer${opts.formatVersion === 1 ? ', including Samsung Galaxy Watch4 and newer' : '. Weather and heart rate need that version'}.
 
+The [step-by-step guide](${INSTALL_GUIDE_URL}) covers what to install, the commands for
+each system, and what to do when something goes wrong. In short:
+
 ## Build
 
-Requires JDK 17 or 21 (Android Studio's bundled JDK works) and the Android SDK
-(set \`ANDROID_HOME\`, or open this folder in Android Studio once).
+Needs Java 17 or 21, not newer, and the Android SDK, which comes with Android Studio. Set \`JAVA_HOME\` and
+\`ANDROID_HOME\` to where they are. Then, in this folder, on macOS or Linux:
 
 \`\`\`sh
-./gradlew :watchface:assembleDebug
+sh ./gradlew :watchface:assembleDebug
+\`\`\`
+
+On Windows, in PowerShell:
+
+\`\`\`powershell
+.\\gradlew.bat :watchface:assembleDebug
 \`\`\`
 
 The APK is written to \`watchface/build/outputs/apk/debug/watchface-debug.apk\`.
 
 ## Install on a Galaxy Watch
 
-1. On the watch: **Settings → About watch → Software information**, tap
-   *Software version* 5 times to enable Developer options.
-2. **Settings → Developer options**: turn on *ADB debugging* and
-   *Wireless debugging*, then tap *Pair new device*.
-3. On your computer:
+\`adb\` is in the Android SDK's \`platform-tools\` folder. The watch and the computer must be on the same Wi-Fi.
+
+1. On the watch: **Settings > About watch > Software information**, and tap **Software version** five times.
+2. **Settings > Developer options**: turn on **ADB debugging** and **Wireless debugging**.
+3. Under **Wireless debugging**, tap **Pair new device**. On the computer, use the address and port it shows, and type
+   the code when asked:
    \`\`\`sh
-   adb pair <ip>:<pairing-port>     # enter the pairing code shown on the watch
-   adb connect <ip>:<port>
-   adb install watchface/build/outputs/apk/debug/watchface-debug.apk
+   adb pair <address>:<pairing port>
    \`\`\`
-4. Long-press the current watch face, scroll to the end, tap **+ Add** and
-   pick **${opts.name}**.
+4. Go back to **Wireless debugging**, which usually shows another port. Use that one:
+   \`\`\`sh
+   adb connect <address>:<port>
+   adb install -r watchface/build/outputs/apk/debug/watchface-debug.apk
+   \`\`\`
+5. On the watch, touch and hold the current face, swipe to the end, tap **Add watch face** and pick **${opts.name}**.
 
 ## Validate (optional)
 

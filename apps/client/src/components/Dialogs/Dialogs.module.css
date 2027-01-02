@@ -85,6 +85,12 @@
   font-size: 14px;
   font-weight: 600;
 }
+.next {
+  margin-bottom: 10px;
+}
+.next a {
+  color: var(--wf-accent);
+}
 .commands {
   margin: 0 0 20px;
   padding: 12px 14px;

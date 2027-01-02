@@ -5,20 +5,11 @@ The schema and a build cannot show whether a watch draws a face as the editor do
 ## You need
 
 - A watch with Wear OS 4 or newer, or Wear OS 5 for weather and heart rate. The emulator from Android Studio is enough for layout, Always-On and most data, but has no real sensors.
-- `adb`, from the Android SDK's platform tools.
-- An export that is built: see [local development](local-development.md#try-an-export).
+- The programs from [the guide](../install-on-a-watch.md#what-you-need), and an export.
 
 ## Install
 
-1. On a Galaxy Watch: **Settings > About watch > Software information**, and tap **Software version** five times.
-2. **Settings > Developer options**: turn on **ADB debugging** and **Wireless debugging**, then tap **Pair new device**.
-3. On the computer, on the same Wi-Fi:
-   ```sh
-   adb pair <address>:<pairing port>
-   adb connect <address>:<port>
-   adb install -r watchface/build/outputs/apk/debug/watchface-debug.apk
-   ```
-4. On the watch, hold the current face, swipe to the end and add the new one.
+Follow [Put your face on a Galaxy Watch](../install-on-a-watch.md), as someone new to it would. If a step is wrong or unclear, correct the guide, and say in it what has now been seen on a watch.
 
 For a picture of the screen: `adb exec-out screencap -p > watch.png`.
 

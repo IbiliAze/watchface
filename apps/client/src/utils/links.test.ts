@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { FONTS } from '@watchface/face';
+import { INSTALL_GUIDE_URL } from '@watchface/wff';
 import { expect, it } from 'vitest';
 import { browserName, issueUrl, SOURCE_URL, type IssueForm } from './links';
 
@@ -33,6 +34,12 @@ it('has a form on GitHub for each link, with the fields it fills in', () => {
     const yml = readFileSync(`../../.github/ISSUE_TEMPLATE/${searchParams.get('template')}`, 'utf8');
     for (const key of searchParams.keys()) if (key !== 'template') expect(yml).toContain(`id: ${key}\n`);
   }
+});
+
+it('has the guide that the export and its README link to', () => {
+  const at = `${SOURCE_URL}/blob/main/`;
+  expect(INSTALL_GUIDE_URL.startsWith(at)).toBe(true);
+  expect(existsSync(`../../${INSTALL_GUIDE_URL.slice(at.length)}`)).toBe(true);
 });
 
 it('serves every font an export can include, and its licence', () => {

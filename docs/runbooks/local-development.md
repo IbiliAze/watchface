@@ -37,10 +37,10 @@ Download one from the editor, then:
 
 ```sh
 unzip pulse-wff.zip && cd pulse
-./gradlew :watchface:assembleDebug
+sh ./gradlew :watchface:assembleDebug
 ```
 
-This needs Java 17 or 21, not newer, and the Android SDK with `ANDROID_HOME` set. Android Studio has both. Then see [testing on a watch](testing-on-a-watch.md).
+This needs `JAVA_HOME` set to Java 17 or 21, not newer, and `ANDROID_HOME` to the Android SDK. [The guide](../install-on-a-watch.md#3-build-it) has the lines for each system. Under Java 25 the build stops, and gives only the version number as the reason. Then see [testing on a watch](testing-on-a-watch.md).
 
 ## When something is wrong
 

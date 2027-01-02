@@ -1,5 +1,6 @@
 import * as Tooltip from '@radix-ui/react-tooltip';
 import { createDoc, createLayer, formatVersion, type Layer } from '@watchface/face';
+import { INSTALL_GUIDE_URL } from '@watchface/wff';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { clear } from 'idb-keyval';
@@ -60,6 +61,7 @@ it('says what an export holds, what went wrong, and when it is done', async () =
   expect(await screen.findByText(/disk full/)).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Download project' }));
   expect(await screen.findByText(/Downloaded pulse-wff.zip/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'step-by-step guide' })).toHaveAttribute('href', INSTALL_GUIDE_URL);
 });
 
 it('says which layers leave out older watches, until they are hidden', () => {

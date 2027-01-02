@@ -10,6 +10,12 @@
 | [SECURITY](../SECURITY.md) | Reporting a security problem |
 | [PLAN](PLAN.md) and [PLAN-STATUS](PLAN-STATUS.md) | What 0.2.0 set out to do, and where it stands |
 
+## Guides
+
+| | |
+|---|---|
+| [Put your face on a Galaxy Watch](install-on-a-watch.md) | From an export to the wrist, for someone who designs faces. The editor and every export link to it |
+
 ## Decisions
 
 Why things are the way they are. [How to write one](../.claude/skills/write-adr/SKILL.md).

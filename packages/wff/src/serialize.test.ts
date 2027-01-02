@@ -15,7 +15,7 @@ import {
   type LayerKind,
 } from '@watchface/face';
 import { argb, buildWatchFace, handBox, weatherExpression, weightName } from './serialize';
-import { projectFiles, versionCodeAt } from './project';
+import { INSTALL_GUIDE_URL, projectFiles, versionCodeAt } from './project';
 
 /** Deterministic stand-in for canvas text measurement. */
 const measure = (text: string, _f: string, size: number) => text.length * size * 0.6;
@@ -374,6 +374,11 @@ describe('WFF serializer', () => {
     expect(files['watchface/src/main/res/xml/watch_face_info.xml']).toContain('<Editable value="true" />');
     expect(files['watchface/build.gradle.kts']).toContain('minSdk = 33');
     expect(files['README.md']).toContain('Wear OS 4 or newer');
+    expect(files['README.md']).toContain(INSTALL_GUIDE_URL);
+    expect(files['README.md']).toContain('sh ./gradlew :watchface:assembleDebug');
+    expect(files['README.md']).toContain('.\\gradlew.bat :watchface:assembleDebug');
+    // zsh, which macOS opens, passes a comment after a command on to the command.
+    for (const [, block] of files['README.md'].matchAll(/```\w+\n([\s\S]*?)```/g)) expect(block).not.toContain('#');
     const fixed = projectFiles({
       name: 'A',
       packageId: 'cloud.watchface.f0123456789',

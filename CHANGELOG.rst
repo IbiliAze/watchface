@@ -4,6 +4,21 @@ Changelog
 What changes for someone who designs faces, newest first. A release's date is added on the day it is tagged;
 ``scripts/check-release.mjs`` stops a tag without one.
 
+0.3.1 (unreleased)
+------------------
+
+**Added**
+
+- A `step-by-step guide <https://github.com/IbiliAze/watchface/blob/main/docs/install-on-a-watch.md>`_ from an export to
+  a Galaxy Watch: what to install, the commands for Windows, macOS and Linux, and what to do when something goes wrong.
+  Export and the README in each download link to it.
+
+**Fixed**
+
+- The instructions said that the Java inside Android Studio is enough. Building needs Java 17 or 21, and newer versions
+  of Android Studio may bring Java 25, with which the build stops.
+- On a phone, Export no longer runs off the side of the screen.
+
 0.3.0 (2027-01-01)
 ------------------
 

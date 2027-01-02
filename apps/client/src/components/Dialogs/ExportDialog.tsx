@@ -1,4 +1,5 @@
 import { fontById, layerVersion, NEEDS } from '@watchface/face';
+import { INSTALL_GUIDE_URL } from '@watchface/wff';
 import { Check, Download, FileDown, TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { exportWatchFace, planExport } from '../../export/exportZip';
@@ -69,7 +70,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     <Dialog
       width={580}
       title={`Export ${doc.name || 'your face'}`}
-      description={`You get an Android project for Wear OS ${NEEDS[plan.version].wearOs} and newer${plan.version === 1 ? ', which includes the Galaxy Watch4 and every Galaxy Watch since' : ''}. Build it on a computer with Java and the Android SDK, then install it on your watch.`}
+      description={`You get an Android project for Wear OS ${NEEDS[plan.version].wearOs} and newer${plan.version === 1 ? ', which includes the Galaxy Watch4 and every Galaxy Watch since' : ''}. Build it on a computer with Java 21 and the Android SDK, then install it on your watch.`}
       onClose={onClose}
     >
       <ul className={css.checks}>
@@ -85,8 +86,15 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         ))}
       </ul>
       <h3 className={css.subhead}>After downloading</h3>
+      <p className={css.next}>
+        The{' '}
+        <a href={INSTALL_GUIDE_URL} target="_blank" rel="noopener noreferrer">
+          step-by-step guide
+        </a>{' '}
+        says what to install, how to connect your watch, and the commands for Windows, macOS and Linux. In short, on macOS or Linux:
+      </p>
       <pre className={css.commands}>
-        {`unzip ${folder}-wff.zip && cd ${folder}\n./gradlew :watchface:assembleDebug\nadb install watchface/build/outputs/apk/debug/watchface-debug.apk`}
+        {`unzip ${folder}-wff.zip && cd ${folder}\nsh ./gradlew :watchface:assembleDebug\nadb install -r watchface/build/outputs/apk/debug/watchface-debug.apk`}
       </pre>
       <div className={css.foot}>
         <Button onClick={() => exportDesignFile(doc)}>
@@ -102,7 +110,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         </div>
       )}
       <div role="status">
-        {done && <p className={css.result}>Downloaded {done}. Its README explains each step, including how to connect your watch.</p>}
+        {done && <p className={css.result}>Downloaded {done}. Next, follow the guide above to put it on your watch.</p>}
         {error && <p className={`${css.result} ${css.failed}`}>The export stopped: {error}. Your design is safe. Try again.</p>}
       </div>
     </Dialog>

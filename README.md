@@ -18,15 +18,15 @@ Design a watch face on a live 3D watch in your browser, then export it for Galax
 
 ## From the editor to a watch
 
-**Export** downloads an Android project. Building it needs Java 17 or 21 and the Android SDK, both of which come with Android Studio:
+**Export** downloads an Android project. You build it on a computer and send it to the watch over Wi-Fi. **[Put your face on a Galaxy Watch](docs/install-on-a-watch.md)** goes through it step by step: what to install, the commands for Windows, macOS and Linux, and what to do when something goes wrong.
+
+In short, with Java 17 or 21 (not newer), the Android SDK and a connected watch:
 
 ```sh
 unzip pulse-wff.zip && cd pulse
-./gradlew :watchface:assembleDebug
-adb install watchface/build/outputs/apk/debug/watchface-debug.apk
+sh ./gradlew :watchface:assembleDebug
+adb install -r watchface/build/outputs/apk/debug/watchface-debug.apk
 ```
-
-The README inside the download explains how to connect a watch.
 
 ## How far it is proven
 
